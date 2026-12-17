@@ -14,7 +14,7 @@
 
 - `google/boreal/boreal:14/UTTA.260813.002`, Android 14 (SDK 34), **32-bit ARM (armeabi-v7a)**.
 - **RAM: 1.4 GB total, ~385 MB available** with HBO Max open.
-- **Storage: /data is 91% full, ~404 MB free.** Anything we install must be small.
+- **Storage: /data was 91% full (404 MB free) at the survey.** After clearing TTS voices and removing 12 apps the same day: 64%, ~1.5 GB free.
 - 1920×1080 at density 320 (so 960×540 dp).
 - WebView: `com.google.android.webview` 157 (current).
 
@@ -38,6 +38,6 @@
 
 `dumpsys activity activities | grep topResumedActivity` gives the real foreground app (e.g. `com.android.tv.settings/.MainSettings`). `dumpsys media_session` shows playback state per app.
 
-## Installed apps (27 user-installed, all with TV launcher entries)
+## Installed apps at the survey (27 user-installed; 12 since removed, see ADB-LOG.md)
 
 Amazon Prime Video, Apple TV, MLB, Paramount+, Dropout, Crackle, Crunchyroll, discovery+, Disney+, ESPN, Fox One, Fox Sports, Fubo, YouTube, YouTube TV, Hulu, Instagram, Kanopy, Netflix, Peacock, Plex, Sling, Spotify, Tubi, HBO Max (`com.wbd.stream`, confirmed), PBS Kids, Twitch. Plus system: Settings, Play Store, Play Games, Google TV (`com.google.android.videos`).

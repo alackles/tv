@@ -10,6 +10,8 @@ Who decided what, and why. Acacia's choices are marked as hers; the rest are con
 - Google Assistant and voice search aren't used. Nothing needs to keep them working.
 - Casting from phones (e.g. YouTube) is used occasionally and must keep working.
 - Settings should stay reachable from the TV's home screen. The only remotes are phone apps, so the kid can't wander in anyway.
+- Removed unused apps and the text-to-speech voices to free storage: Sling, YouTube TV, Netflix, Fox One, Twitch, Instagram, Paramount+, ESPN, Apple TV, Fox Sports, Fubo, Crackle. The sports services were only for the MLB postseason, and reinstalling and signing in again later is fine. Kept: MLB, Disney+, Crunchyroll, Prime Video, Dropout, discovery+, Hulu, PBS Kids, Kanopy, Peacock, plus Plex, HBO Max, YouTube, Spotify. (Storage went from 404 MB free to 1.5 GB.)
+- Mockups are viewed on her computer, at `https://hub.example.ts.net/mockups/`: a folder in the hub's `www/` with an index page. Any project can use it, and Claude may add to it whenever useful.
 
 ## Conventions (Claude)
 
