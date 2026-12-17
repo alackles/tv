@@ -56,6 +56,12 @@ Changes Acacia asked for, all built in mockup 2:
 - Both love it. Katie misses patterned curtains: Claude added five patterns to compare (gingham, ticking stripe, sprig calico, sage plaid, mustard check), alongside plain linen. Awaiting their pick.
 - The cloudy-weather icon got an outlined cloud (Claude's fix, with Acacia's OK).
 
+### Visual design settled (2026-12-17)
+
+- **Curtains: sage gingham** (Katie's pick; Acacia agrees).
+- **No radiator, baseboard or floor**: they didn't add to the design.
+- With that, Acacia called the visual design phase done. The final design is the mockup at `https://hub.example.ts.net/mockups/tv-home/` with its defaults: clay walls, gingham curtains, hung-frame apps, white glass panels grouped around the window's center (today and in town on top, clock and weather below), Daughter's screen with posters on a string, the More note, and idle = the panels clear off the glass.
+
 ## Conventions (Claude)
 
 - Every command that changes the TV is logged in `ADB-LOG.md` with its undo, so nothing needs a factory reset to back out.

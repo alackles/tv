@@ -7,25 +7,26 @@ Start with `DECISIONS.md` (Acacia's choices, the design), then `DEVICE.md` (what
 ## State
 
 - ADB is paired over Wireless debugging and may stay on. 13 unused apps and the TTS voices were removed; /data went from 404 MB to ~1.5 GB free.
-- **Mockup 1** is live at `https://hub.example.ts.net/mockups/tv-home/` (files in `~/apps/www/mockups/tv-home/`, tracked in the hub repo, not this one). Acacia hasn't reacted yet.
-  - `scene.js` draws the windowsill at 480×270 in code: sky from sun position, clouds, snow/rain/fog, frost below ~32°F, houses, street lamp, sill objects, Christmas lights and tree, radiator. Static layers rebuild on state change; animation is 12 fps.
-  - `ui.js` has the panels, dock, More grid, Daughter's screen (posters on a string), focus/arrow-key navigation, and live Open-Meteo weather for Valentine.
-  - URL params for screenshots and links: `?view=home|more|daughter|idle&hour=17.25&weather=snow|clear|cloudy|rain|fog&temp=18&holiday=christmas|none&shot=1` (`shot=1` turns off CSS transitions, which headless Chromium doesn't run).
+- **The visual design is settled** (2026-12-17, see the end of DECISIONS.md). The design is the mockup at `https://hub.example.ts.net/mockups/tv-home/`, whose files are in `~/apps/www/mockups/tv-home/` (tracked in the hub repo, not this one). Treat that mockup as the visual spec; it's also the starting code.
+  - `scene.js` draws the windowsill at 480×270 in code: sky from the sun's position, clouds, snow/rain/fog, frost below ~32°F, houses, street lamp, sill objects, Christmas lights and tree, wall colors (`WALLS`), curtain fabrics (`CURTAINS`). Static layers rebuild on state change; animation runs at 12 fps.
+  - `frost.js` draws the white glass panels per view and dissolves between them (the screensaver is the panels clearing).
+  - `ui.js` has the panel content, the hung-frame dock, the More note, Daughter's screen, focus and arrow-key navigation, and live Open-Meteo weather for Valentine.
+  - URL params: `?view=home|more|daughter|idle&hour=17.25&weather=snow|clear|cloudy|rain|fog&temp=18&holiday=christmas|none&wall=clay&curtain=gingham&dock=frames&shot=1` (`shot=1` turns off CSS transitions, which headless Chromium doesn't run).
   - Screenshots: serve `~/apps/www` with `python3 -m http.server --bind 127.0.0.1`, then `chromium --headless=new --window-size=1920,1124 --virtual-time-budget=4000 --screenshot=...`. The hub URL itself times out from church.
-  - Font: Jersey 15 (OFL), after a specimen comparison: Pixelify's 5 read as S and its C as O. The clock uses its own 5×7 bitmap digits.
+  - Font: Jersey 15 (OFL), chosen from a specimen comparison (Pixelify's 5 read as S and its C as O). The clock uses its own 5×7 bitmap digits.
 
-## Next
+## Next: build it for the TV
 
-1. Acacia's (and Katie's) reaction to mockup 1. Change the mockup until they like it.
-2. Then the code for the TV, which she has said she'll let Claude get into after the mockup:
-   - Toolchain on church: JDK, Android command-line tools, Gradle, all in `$HOME`.
-   - A thin launcher app: full-screen WebView plus a small JS bridge (launch a package or an intent/deep link, open Settings, list launchable apps). The page is pushed over ADB, so church doesn't serve anything on the LAN.
-   - Measure its memory and start time against launcherx (~150 MB) before making it Home. The 1.4 GB of RAM makes this matter.
-   - Make it Home via `cmd role add-role-holder android.app.role.HOME <pkg>` (undo: give the role back to `com.google.android.apps.tv.launcherx`). Test the Home button from both phone remotes, casting, Settings, and waking the TV.
-3. Daughter's screen: test HBO Max deep links for the Ghibli films (fallback: put them on Plex). Blue's Clues and Mister Rogers are on Plex, and Plex's own artwork could replace the Wikipedia logos used in the mockup.
-4. Later: the screensaver (a DreamService showing the idle view, replacing Ambient mode), more holidays, `cal` in the "today" panel once it exists, telemetry (DNS, disabling packages).
+Proposed to Acacia on 2026-12-17; wait for her go-ahead before starting.
+
+1. Toolchain on church: JDK, Android command-line tools, Gradle, all under `~/.local/opt`.
+2. Copy the page into `home-screen/web/`, without the mockup controls. Apps and Daughter's rotation go in an editable config file, the way `remote/layout.yaml` works.
+3. A thin Kotlin launcher app: one full-screen WebView plus a small JS bridge (launch a package, launch an intent/deep link, open Settings). It's a HOME and LEANBACK_LAUNCHER activity. The page is pushed over ADB into the app's storage, so church serves nothing on the LAN. A deploy script builds, installs and pushes.
+4. Install it **without** making it Home; start it with `am start`. Measure memory and start time against launcherx (~150 MB). Log the install in ADB-LOG.md.
+5. Then, with her OK: make it Home with `cmd role add-role-holder android.app.role.HOME <pkg>` (undo: give the role back to `com.google.android.apps.tv.launcherx`). Test the Home button from both phone remotes, casting, Settings, and waking the TV.
+6. Later: town data pushed by a church timer; Daughter deep links (HBO Max for the Ghibli films, Plex for Blue's Clues and Mister Rogers; Plex artwork for the posters); a DreamService screensaver; more holidays; `cal` in the today panel; telemetry.
 
 ## Open questions
 
-- Is Christmas by Dec 25 a target? Claude suggested it; Acacia hasn't said.
+- Is Christmas by Dec 25 a target? Claude suggested it twice; Acacia hasn't said.
 - Holiday list and family birthdays: ask Katie.
