@@ -2,7 +2,8 @@
 # Put Windowsill on the TV: build and install the app, then push web/.
 #   ./deploy.sh             build, install, push the page
 #   ./deploy.sh --web-only  just push the page (after editing web/ or config.json)
-# Starts nothing. The running app notices the new page (web/STAMP) the next
+# Starts nothing, except on a fresh install, where the app must run once to
+# get its files folder (it's opened, then Home is pressed). The running app notices the new page (web/STAMP) the next
 # time it comes to the front, and reloads.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -21,8 +22,18 @@ if [ "${1:-}" != "--web-only" ]; then
     adb install -r app/build/windowsill.apk
 fi
 
+# The app's files dir only exists once the app has run (Android makes it
+# then, owned by the app). Creating it from the shell gives it the wrong owner.
+if ! adb shell "[ -d $(dirname "$DEST") ]"; then
+    adb shell am start -W -n $PKG/.MainActivity >/dev/null
+    adb shell input keyevent KEYCODE_HOME
+fi
+
 # Push to a fresh folder, then swap it in, so the app never sees half a page.
-adb shell "mkdir -p $(dirname "$DEST") && rm -rf $DEST.new"
-adb push -q web "$DEST.new"
+# Folders are made with the shell's mkdir first: adb push's own mkdir also
+# chowns, which Android's shared-storage layer refuses.
+DIRS=$(cd web && find . -mindepth 1 -type d | sed "s|^\.|$DEST.new|" | tr '\n' ' ')
+adb shell "rm -rf $DEST.new && mkdir -p $DEST.new $DIRS"
+adb push -q web/. "$DEST.new/"
 adb shell "rm -rf $DEST.old; [ -d $DEST ] && mv $DEST $DEST.old; mv $DEST.new $DEST && rm -rf $DEST.old && date +%s > $DEST/STAMP"
 echo "pushed web/ to $ANDROID_SERIAL:$DEST"

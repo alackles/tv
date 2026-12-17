@@ -18,3 +18,6 @@ Every command that **changes** the TV, newest last, each with how to undo it. Re
 | 2026-12-17 | `uninstall com.fubo.firetv.screen` | Unused (MLB postseason only) | Same |
 | 2026-12-17 | `uninstall com.crackle.androidtv` | Unused | Same |
 | 2026-12-17 | `uninstall com.tubitv` | Unused; it was archived (icon only) | Reinstall from Play Store |
+| 2026-12-17 | `install -r app/build/windowsill.apk` (via `deploy.sh`) | Step 4: Windowsill installed alongside launcherx, **not** Home (its HOME alias ships disabled; HOME candidates unchanged afterwards). A "Windowsill" tile appears in Google's app list | `adb uninstall com.alackles.windowsill` (also removes its pushed page) |
+| 2026-12-17 | `push web/ → /sdcard/Android/data/com.alackles.windowsill/files/web` | The page the app shows | Removed with the app |
+| 2026-12-17 | `am start -n com.alackles.windowsill/.MainActivity`, test keys, `keyevent HOME` | Measuring; opened Plex once through the bridge | None needed; the TV was left on Google's home screen |
