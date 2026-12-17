@@ -1,0 +1,38 @@
+{
+  "room": { "wall": "clay", "curtain": "gingham", "dock": "frames" },
+
+  "idle_minutes": 5,
+  "weather": { "lat": 42.8728, "lon": -100.5504, "tz": "America/Chicago" },
+  "holidays": [
+    { "name": "christmas", "from": "12-01", "to": "01-06" }
+  ],
+
+  "dock": [
+    { "label": "Plex",    "package": "com.plexapp.android",        "bg": "#26282b", "fg": "#f4efe4", "icon": "plex" },
+    { "label": "HBO Max", "package": "com.wbd.stream",             "bg": "#1f30cf", "fg": "#ffffff", "word": "max" },
+    { "label": "YouTube", "package": "com.google.android.youtube.tv", "bg": "#f4f0e8", "fg": "#3a2b29", "icon": "youtube" },
+    { "label": "Spotify", "package": "com.spotify.tv.android",     "bg": "#191414", "fg": "#f4efe4", "icon": "spotify" }
+  ],
+
+  "more": [
+    { "label": "MLB",         "package": "com.bamnetworks.mobile.android.gameday.atbat", "bg": "#0b2a5b", "fg": "#fff",    "word": "MLB" },
+    { "label": "Disney+",     "package": "com.disney.disneyplus",                "bg": "#0e2a85", "fg": "#fff",    "word": "D+" },
+    { "label": "Crunchyroll", "package": "com.crunchyroll.crunchyroid",          "bg": "#f47521", "fg": "#fff",    "word": "CR" },
+    { "label": "Prime Video", "package": "com.amazon.amazonvideo.livingroom",    "bg": "#1a98ff", "fg": "#fff",    "word": "pv" },
+    { "label": "Dropout",     "package": "com.collegehumor.chdropout",           "bg": "#ffd200", "fg": "#2b2420", "word": "DO" },
+    { "label": "discovery+",  "package": "com.discovery.discoveryplus.androidtv","bg": "#2175d9", "fg": "#fff",    "word": "d+" },
+    { "label": "Hulu",        "package": "com.hulu.livingroomplus",              "bg": "#1ce783", "fg": "#10241a", "word": "hulu" },
+    { "label": "PBS Kids",    "package": "org.pbskids.video",                    "bg": "#2b9a43", "fg": "#fff",    "word": "pbs" },
+    { "label": "Kanopy",      "package": "com.kanopy.tvapp",                     "bg": "#e24c3a", "fg": "#fff",    "word": "K" },
+    { "label": "Peacock",     "package": "com.peacocktv.peacockandroid",         "bg": "#111111", "fg": "#fff",    "word": "P" }
+  ],
+
+  "daughter": [
+    { "name": "KIKI",             "title": "Kiki's Delivery Service",     "img": "posters/kiki.jpg",    "package": "com.wbd.stream" },
+    { "name": "CHIHIRO",          "title": "Spirited Away",               "img": "posters/chihiro.png", "package": "com.wbd.stream" },
+    { "name": "HOWL",             "title": "Howl's Moving Castle",        "img": "posters/howl.jpg",    "package": "com.wbd.stream" },
+    { "name": "TOTORO",           "title": "My Neighbor Totoro",          "img": "posters/totoro.jpg",  "package": "com.wbd.stream" },
+    { "name": "BLUE'S<br>CLUES",  "title": "Blue's Clues",                "img": "posters/blue.png",    "package": "com.plexapp.android", "card": "#bfe3f5" },
+    { "name": "ROGERS",           "title": "Mister Rogers' Neighborhood", "img": "posters/rogers.png",  "package": "com.plexapp.android", "card": "#f3e3c6" }
+  ]
+}

@@ -1,0 +1,106 @@
+/* Everything is laid out in the scene's own 480×270 pixels; #stage is
+   scaled up as a whole (×2 in CSS pixels on the TV, which is 960×540 dp; ×4 in real pixels). */
+@font-face { font-family: Jersey; src: url(fonts/Jersey15-Regular.ttf) format("truetype"); }
+
+:root {
+  --paper: #f7efdf; --ink: #3a2b29; --muted: #8a7466; --butter: #f0d27c; --glint: #fff4cf;
+  --etch: #1f2a44; --etch-soft: #4a5672;
+  --frame: #8a5a3a; --frame-hi: #a87550; --frame-lo: #6b4429;
+  --notch: polygon(1px 0, calc(100% - 1px) 0, 100% 1px, 100% calc(100% - 1px), calc(100% - 1px) 100%, 1px 100%, 0 calc(100% - 1px), 0 1px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #141018; overflow: hidden; }
+body { font-family: Jersey, monospace; color: var(--ink); font-variant-ligatures: none; }
+
+#viewport { position: fixed; left: 0; right: 0; top: 0; bottom: 0; display: grid; place-items: center; }
+#stage { position: relative; width: 480px; height: 270px; transform-origin: center; flex: none; overflow: hidden; }
+#scene, #frost, #line { position: absolute; left: 0; top: 0; width: 480px; height: 270px; image-rendering: pixelated; }
+
+.notrans * { transition: none !important; }
+.view { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .45s steps(4); }
+#stage[data-view=home] #home, #stage[data-view=more] #more, #stage[data-view=daughter] #daughter { opacity: 1; pointer-events: auto; }
+#stage[data-view=idle] .view { transition: opacity 1.6s steps(6); }
+
+/* text on the glass panels (drawn by frost.js) */
+.etch { position: absolute; color: var(--etch); text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.lab { font-size: 8px; line-height: 9px; color: var(--etch-soft); letter-spacing: .5px; margin-bottom: 2px; }
+.small { font-size: 8px; line-height: 9px; }
+.soft { color: var(--etch-soft); }
+.time { height: 23px; margin: 0 0 3px; }
+.time canvas { image-rendering: pixelated; }
+.date { font-size: 10px; line-height: 10px; }
+.count { font-size: 9px; line-height: 10px; color: #a8323a; margin-top: 2px; }
+.wx { display: flex; gap: 6px; align-items: center; justify-content: center; margin-bottom: 2px; }
+#wxicon { width: 22px; height: 22px; image-rendering: pixelated; }
+.temp { font-size: 22px; line-height: 17px; text-align: left; }
+#wxdesc { text-align: left; }
+.town-title { font-size: 10px; line-height: 11px; margin-bottom: 1px; }
+.etch.hi { font-size: 26px; line-height: 24px; }
+.etch.ask { font-size: 15px; line-height: 15px; }
+
+/* paper things: the note and the toast */
+.pw { position: absolute; filter: drop-shadow(0 2px 0 rgba(20, 12, 24, .45)); }
+.panel { background: var(--paper); border: 1px solid var(--ink); clip-path: var(--notch); }
+.body { padding: 3px 5px 4px; }
+.note .panel { clip-path: none; border-color: #c9b89c; padding: 6px 8px 8px; position: relative; }
+.note-title { font-size: 11px; line-height: 11px; color: var(--muted); text-align: center; margin-bottom: 5px; }
+.tape { position: absolute; top: -4px; width: 30px; height: 8px; opacity: .8; }
+.tape.l { left: -6px; transform: rotate(-12deg); background: repeating-linear-gradient(90deg, #eaa9a9 0 3px, #f2c0c0 3px 6px); }
+.tape.r { right: -6px; transform: rotate(10deg); background: repeating-linear-gradient(90deg, #a9c89b 0 3px, #c0dab4 3px 6px); }
+
+/* the dock: Daughter's sign, the four apps, more, settings */
+#dock { position: absolute; left: 0; right: 0; top: 221px; display: flex; justify-content: center; align-items: flex-start; gap: 6px; }
+.tile { position: relative; width: 48px; height: 36px; cursor: pointer; filter: drop-shadow(0 2px 0 rgba(20, 12, 24, .5)); }
+.face { position: absolute; inset: 0; border: 1px solid var(--ink); clip-path: var(--notch);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.face canvas { image-rendering: pixelated; }
+.lbl { font-size: 9px; line-height: 8px; }
+.word { font-size: 17px; line-height: 14px; }
+.ring { position: absolute; inset: -3px; border: 1px solid var(--glint); clip-path: var(--notch); opacity: 0; }
+.spark { position: absolute; width: 1px; height: 1px; background: var(--glint); opacity: 0;
+  box-shadow: 1px 0 var(--glint), -1px 0 var(--glint), 0 1px var(--glint), 0 -1px var(--glint); }
+.spark.a { right: -5px; top: -5px; } .spark.b { left: -5px; bottom: -5px; animation-delay: .5s !important; }
+.hanger { position: absolute; left: 0; top: -10px; height: 10px; image-rendering: pixelated; display: none; }
+.tile.focus { animation: bob 1s steps(1) infinite; }
+.tile.focus .ring { opacity: 1; }
+.tile.focus .spark { animation: twinkle 1s steps(1) infinite; }
+@keyframes bob { 0% { transform: translateY(-3px); } 50% { transform: translateY(-4px); } }
+@keyframes twinkle { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* "hung frames": wooden picture frames on nails */
+#dock.frames { top: 226px; gap: 8px; }
+#dock.frames .hanger { display: block; }
+#dock.frames .tile:not(.sign) .face { clip-path: none; border: 2px solid var(--frame);
+  border-top-color: var(--frame-hi); border-left-color: var(--frame-hi); border-bottom-color: var(--frame-lo);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); }
+#dock.frames .ring { clip-path: none; }
+#dock.frames .tile { transform-origin: 50% -9px; }
+#dock.frames .tile.focus { animation: swing 1.2s steps(1) infinite; }
+@keyframes swing { 0% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+.tile.sign { width: 76px; height: 30px; margin: 3px 8px 0 0; }
+.tile.sign .face { border: 0; clip-path: none; }
+.tile.sign canvas.log { position: absolute; inset: 0; width: 76px; height: 30px; }
+.signtext { position: relative; font-size: 15px; color: var(--paper); letter-spacing: .5px;
+  text-shadow: 1px 0 var(--ink), -1px 0 var(--ink), 0 1px var(--ink), 0 -1px var(--ink); }
+.tile.gear { width: 18px; height: 18px; margin: 9px 0 0 8px; }
+
+#grid { display: grid; grid-template-columns: repeat(5, 48px); gap: 6px; justify-content: center; }
+#grid .tile .word { font-size: 15px; }
+
+/* Daughter's posters, pegged to a string */
+.poster { position: absolute; width: 60px; cursor: pointer; transform: rotate(var(--rot)); transform-origin: 50% 0;
+  transition: transform .25s steps(3); }
+.pic { width: 60px; height: 86px; background: var(--paper); border: 1px solid var(--ink); padding: 2px;
+  clip-path: var(--notch); filter: drop-shadow(0 2px 0 rgba(20, 12, 24, .5)); }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pic .card { width: 100%; height: 100%; display: grid; place-items: center; padding: 2px; }
+.pic .card img { object-fit: contain; height: auto; max-height: 100%; }
+.name { margin-top: 5px; text-align: center; font-size: 15px; line-height: 13px; letter-spacing: .5px; color: var(--paper);
+  text-shadow: 1px 0 var(--ink), -1px 0 var(--ink), 0 1px var(--ink), 0 -1px var(--ink), 0 2px var(--ink); }
+.poster.focus { transform: translateY(-8px) scale(1.12) rotate(0deg); z-index: 2; }
+.poster.focus .pic { border-color: var(--glint); background: var(--glint); }
+.poster.focus .name { color: var(--butter); }
+
+#toast { left: 50%; top: 196px; transform: translateX(-50%); opacity: 0; transition: opacity .3s steps(3); white-space: nowrap; }
+#toast.show { opacity: 1; }

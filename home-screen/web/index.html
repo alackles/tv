@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>home</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage" data-view="home">
+    <canvas id="scene" width="480" height="270"></canvas>
+    <canvas id="frost" width="480" height="270"></canvas>
+
+    <!-- HOME: four glass panels around the middle of the window, and the apps hung on the wall -->
+    <section class="view" id="home">
+      <div class="etch" style="left:79px;top:50px;width:151px;height:41px">
+        <div class="lab">today</div>
+        <div class="small soft">the family calendar will live here</div>
+      </div>
+
+      <div class="etch" style="left:250px;top:50px;width:151px;height:41px">
+        <div class="lab">in town</div>
+        <div class="small soft">town picks will live here</div>
+      </div>
+
+      <div class="etch" style="left:79px;top:105px;width:151px;height:61px">
+        <div class="time"><canvas id="time"></canvas></div>
+        <div class="date" id="date"></div>
+        <div class="count" id="count"></div>
+      </div>
+
+      <div class="etch" style="left:250px;top:105px;width:151px;height:61px">
+        <div class="lab">outside</div>
+        <div class="wx">
+          <canvas id="wxicon" width="11" height="11"></canvas>
+          <div><div class="temp" id="temp">–°</div><div class="small" id="wxdesc"></div></div>
+        </div>
+        <div class="small soft" id="tomorrow"></div>
+      </div>
+
+      <div id="dock" class="frames"></div>
+    </section>
+
+    <!-- MORE: a note taped to the glass -->
+    <section class="view" id="more">
+      <div class="pw note" style="left:96px;top:34px;width:288px">
+        <div class="panel">
+          <span class="tape l"></span><span class="tape r"></span>
+          <div class="note-title">more apps</div>
+          <div id="grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAUGHTER: a message in the frost, posters pegged to a string across the window -->
+    <section class="view" id="daughter">
+      <div class="etch hi" style="left:69px;top:36px;width:161px;height:55px">hi, Daughter!</div>
+      <div class="etch ask" style="left:250px;top:36px;width:161px;height:55px">what do you<br>want to watch?</div>
+      <canvas id="line" width="480" height="270"></canvas>
+      <div id="posters"></div>
+    </section>
+
+    <div class="pw" id="toast"><div class="panel"><div class="body small" id="toastText"></div></div></div>
+  </div>
+</div>
+
+
+<script type="module" src="ui.js"></script>
+</body>
+</html>

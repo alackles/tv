@@ -1,0 +1,557 @@
+// The windowsill: a window onto Valentine, drawn in code at 480×270 and
+// scaled up whole (exactly ×4 on the TV). Three static layers are rebuilt
+// when the state changes (outside, glass, room); small moving things
+// (snow, lights, candle, steam) are drawn each frame at 12 fps.
+
+export const W = 480, H = 270;
+
+const CASE = { x0: 30, y0: 8, x1: 450, y1: 206 };
+const PANES = [
+  { x0: 40, y0: 16, x1: 237, y1: 96 }, { x0: 243, y0: 16, x1: 440, y1: 96 },
+  { x0: 40, y0: 100, x1: 237, y1: 196 }, { x0: 243, y0: 100, x1: 440, y1: 196 },
+];
+const LAMP = { x: 300, y: 134 };
+const FLAME = { x: 65, y: 173 };
+const HOOKS = [30, 135, 240, 345, 450];
+const BULBS = ['#ff5a5a', '#5ee08a', '#ffd75a', '#6aa8ff', '#ff8ad0'].map(h => hex(h));
+const HOUSES = [
+  { x: 58, w: 20, h: 12, wall: '#9a6450' }, { x: 150, w: 16, h: 11, wall: '#6f8396' },
+  { x: 184, w: 24, h: 14, wall: '#a8735c' }, { x: 254, w: 18, h: 12, wall: '#62806e' },
+  { x: 334, w: 22, h: 13, wall: '#ad8458' }, { x: 398, w: 18, h: 11, wall: '#7d6d92' },
+];
+
+// Wall colors (daylight values; the room is tinted for time of day).
+export const WALLS = {
+  sage: ['#a9b89f', '#b9c7af'], cream: ['#e4d9c6', '#eee6d6'], plum: ['#b79aa6', '#c8adb8'],
+  blue: ['#a2b3c3', '#b3c3d1'], clay: ['#c99c84', '#d6ad97'],
+};
+
+// Lamplight at night: dimmer and a little warm, not moonlight-blue.
+const NIGHT_ROOM = [0.62, 0.55, 0.56];
+
+const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map(r => r.map(v => (v + 0.5) / 16));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+const mix = (a, b, t) => [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t));
+const mixf = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);  // unrounded, for light multipliers
+const mul = (c, m) => [0, 1, 2].map(i => clamp(Math.round(c[i] * m[i]), 0, 255));
+const rgba = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const dith = (x, y) => BAYER[y & 3][x & 3];
+const groundY = x => Math.round(172 + 2 * Math.sin(x * 0.035) + Math.sin(x * 0.11 + 1));
+
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(x, y) {
+  let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// A full-screen RGBA pixel buffer with "over" blending.
+class Buf {
+  constructor() { this.img = new ImageData(W, H); this.d = this.img.data; }
+  set(x, y, c, a = 1) {
+    x = Math.floor(x); y = Math.floor(y);
+    if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return;
+    const i = (y * W + x) * 4, d = this.d;
+    const da = d[i + 3] / 255, oa = a + da * (1 - a);
+    for (let k = 0; k < 3; k++) d[i + k] = (c[k] * a + d[i + k] * da * (1 - a)) / oa;
+    d[i + 3] = oa * 255;
+  }
+  rect(x, y, w, h, c, a = 1) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c, a); }
+  hline(x0, x1, y, c, a = 1) { for (let x = x0; x <= x1; x++) this.set(x, y, c, a); }
+  clear(x, y, w, h) { for (let j = y; j < y + h; j++) this.d.fill(0, (j * W + x) * 4, (j * W + x + w) * 4); }
+  // Warm light falling on whatever is already drawn.
+  glow(cx, cy, r, c, a) {
+    if (a <= 0) return;
+    for (let y = Math.max(0, cy - r); y < Math.min(H, cy + r); y++)
+      for (let x = Math.max(0, cx - r); x < Math.min(W, cx + r); x++) {
+        const i = (y * W + x) * 4; if (!this.d[i + 3]) continue;
+        const f = 1 - Math.hypot(x - cx, y - cy) / r; if (f <= 0) continue;
+        const t = a * f * f, d = this.d;
+        for (let k = 0; k < 3; k++) d[i + k] = d[i + k] + (c[k] - d[i + k]) * t;
+      }
+  }
+  canvas() {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    cv.getContext('2d').putImageData(this.img, 0, 0); return cv;
+  }
+}
+
+// How light it is outside: day 0..1, and how near sunrise/sunset (glow).
+export function light(s) {
+  const toRise = s.hour - s.sunrise, toSet = s.sunset - s.hour;
+  const day = clamp((Math.min(toRise, toSet) + 0.5) / 1.0, 0, 1);
+  const glow = Math.max(0, 1 - Math.min(Math.abs(toRise), Math.abs(toSet)) / 1.2);
+  return { day, glow };
+}
+
+// The room's color for a hex value at this light, as CSS (for HTML things hung in the room).
+export function roomColor(h, L) {
+  const c = mul(hex(h), mixf(NIGHT_ROOM, [1, 1, 1], L.day));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+function skyColors(s, L) {
+  let top = mix(hex('#0d1230'), hex('#4f9fd6'), L.day), bot = mix(hex('#27315c'), hex('#bfe3f2'), L.day);
+  top = mix(top, hex('#33407e'), L.glow * 0.6); bot = mix(bot, hex('#ea917c'), L.glow * 0.8);
+  const ovT = mix(hex('#1c1d2d'), hex('#8d9aa9'), L.day), ovB = mix(hex('#4e3f58'), hex('#c3cbd3'), L.day);
+  return { top: mix(top, ovT, s.cloud * 0.85), bot: mix(bot, ovB, s.cloud * 0.85) };
+}
+
+function ditherGradient(b, x0, y0, x1, y1, c0, c1, steps) {
+  const cols = Array.from({ length: steps }, (_, i) => mix(c0, c1, i / (steps - 1)));
+  for (let y = y0; y < y1; y++) {
+    const f = (y - y0) / (y1 - y0 - 1) * (steps - 1), base = Math.floor(f), fr = f - base;
+    for (let x = x0; x < x1; x++) b.set(x, y, cols[fr > dith(x, y) ? Math.min(base + 1, steps - 1) : base]);
+  }
+}
+
+function disc(b, cx, cy, r, c, a = 1) {
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++)
+    if (x * x + y * y <= r * r + r * 0.6) b.set(cx + x, cy + y, c, a);
+}
+
+function pine(b, cx, baseY, h, col, snowCol) {
+  cx = Math.round(cx);
+  b.rect(cx, baseY, 1, 2, mix(col, [40, 25, 20], 0.5));
+  for (let i = 0; i < h; i++) {
+    const y = baseY - h + i, tier = Math.floor(i / 5), pos = i % 5;
+    const half = Math.min(Math.floor(pos * 0.7 + tier * 1.2), 8);
+    for (let dx = -half; dx <= half; dx++) {
+      const snowy = snowCol && pos <= 1 && dx <= 0 && hash(cx + dx, y) > 0.25;
+      b.set(cx + dx, y, snowy ? snowCol : col);
+    }
+  }
+}
+
+function clouds(b, s, L, top, bot, r) {
+  if (s.cloud < 0.1) return;
+  const midSky = mix(top, bot, 0.5);
+  const cl = L.day > 0.5 ? mix(midSky, [255, 255, 255], 0.45) : mix(midSky, hex('#8a7d9a'), 0.35);
+  const sh = mix(cl, top, 0.45);
+  if (s.cloud > 0.7) {
+    for (let y = 0; y < 130; y++) for (let x = 0; x < W; x++) {
+      const n = Math.sin(x * 0.021 + y * 0.13) + Math.sin(x * 0.047 - y * 0.21 + 1.7) + Math.sin(x * 0.009 + y * 0.05);
+      const v = (n + 3) / 6;
+      if (v > 0.62 + dith(x, y) * 0.12) b.set(x, y, cl, 0.5);
+      else if (v < 0.3 - dith(x, y) * 0.1) b.set(x, y, sh, 0.4);
+    }
+    return;
+  }
+  const n = Math.round(3 + s.cloud * 6);
+  for (let i = 0; i < n; i++) {
+    const cx = 30 + r() * 420, cy = 26 + r() * 60, size = 10 + r() * 14;
+    const blobs = [0, 1, 2, 3, 4].map(k => ({
+      x: cx + (k - 2) * size * 0.45, y: cy - (k === 2 ? size * 0.35 : k % 2 ? size * 0.2 : 0),
+      r: size * (k === 2 ? 0.55 : 0.4),
+    }));
+    for (let y = Math.floor(cy - size); y <= cy + size * 0.25; y++)
+      for (let x = Math.floor(cx - size * 1.6); x <= cx + size * 1.6; x++)
+        if (blobs.some(o => Math.hypot(x - o.x, y - o.y) < o.r)) b.set(x, y, y > cy + size * 0.05 ? sh : cl);
+  }
+}
+
+function house(b, hs, L, info, snowy, christmas) {
+  const base = 172, { x, w, h } = hs;
+  const wall = mul(hex(hs.wall), mixf([0.4, 0.4, 0.55], [1, 1, 1], L.day));
+  const roof = snowy ? mix(hex('#8793bb'), hex('#f4f7fb'), L.day) : mix(hex('#2a2020'), hex('#6b3b32'), L.day);
+  b.rect(x, base - h, w, h, wall);
+  const rh = Math.ceil(w / 2) + 1;
+  b.rect(x + w - 6, base - h - rh + 2, 3, 5, mix(wall, [0, 0, 0], 0.25));
+  if (snowy) b.hline(x + w - 6, x + w - 4, base - h - rh + 1, roof);
+  for (let i = 0; i < rh; i++) {
+    const xa = x - 2 + i, xb = x + w + 1 - i; if (xa > xb) break;
+    b.hline(xa, xb, base - h - 1 - i, i === 0 ? mix(roof, [0, 0, 0], 0.3) : roof);
+  }
+  const lit = L.day < 0.55;
+  const win = lit ? hex('#ffd27a') : mix(hex('#2b3b55'), hex('#9fb8cf'), L.day);
+  const door = x + (w >> 1) - 1;
+  for (const wx of [x + 3, x + w - 6]) if (wx + 3 <= door || wx >= door + 3) {
+    b.rect(wx, base - h + 3, 3, 3, win);
+    if (lit) b.rect(wx - 1, base - h + 2, 5, 5, hex('#ffd27a'), 0.18);
+  }
+  b.rect(door, base - 5, 3, 5, mix(wall, [30, 15, 10], 0.55));
+  if (christmas) for (let xx = x - 2, i = 0; xx <= x + w + 1; xx += 2, i++) info.roofLights.push({ x: xx, y: base - h, i });
+}
+
+function drawOutside(s, L, info) {
+  const b = new Buf(), r = rng(11), snowy = s.ground === 'snow', christmas = s.holiday === 'christmas';
+  const { top, bot } = skyColors(s, L);
+  info.sky = bot;
+  ditherGradient(b, 0, 0, W, 175, top, bot, 9);
+
+  const clearNight = (1 - L.day) * (1 - s.cloud);
+  info.stars = [];
+  if (clearNight > 0.2) for (let i = 0; i < 90; i++)
+    info.stars.push({ x: r() * W | 0, y: r() * 120 | 0, p: r() * 6.28, a: (0.4 + 0.6 * r()) * clearNight });
+  if (s.cloud < 0.6) {
+    if (L.day < 0.4) { disc(b, 392, 40, 6, hex('#f3ecd2'), 1 - s.cloud); b.set(390, 38, hex('#d9cfae')); b.set(394, 42, hex('#d9cfae')); }
+    else {
+      const f = clamp((s.hour - s.sunrise) / (s.sunset - s.sunrise), 0, 1);
+      disc(b, 60 + f * 360 | 0, 100 - Math.sin(f * Math.PI) * 72 | 0, 7, hex('#fff2c2'), 1 - s.cloud * 0.8);
+    }
+  }
+  clouds(b, s, L, top, bot, r);
+
+  const farBase = snowy ? mix(hex('#3e4a72'), hex('#d5e0ec'), L.day) : mix(hex('#1c2836'), hex('#7da38a'), L.day);
+  const far = mix(farBase, bot, 0.45);
+  for (let x = 0; x < W; x++) {
+    const hy = Math.round(126 + 6 * Math.sin(x * 0.012 + 1) + 4 * Math.sin(x * 0.029 + 2.3) + 2 * Math.sin(x * 0.071));
+    for (let y = hy; y < 196; y++) b.set(x, y, y === hy ? mix(far, [255, 255, 255], 0.12) : far);
+  }
+
+  const pineCol = mix(hex('#15232b'), hex('#2f5847'), L.day);
+  const snowCol = snowy ? mix(hex('#7f8db5'), hex('#f1f5fa'), L.day) : null;
+  for (const row of [{ y: 147, fade: 0.45, lo: 3, hi: 6, tall: 14 }, { y: 158, fade: 0.1, lo: 5, hi: 11, tall: 20 }]) {
+    for (let x = -4; x < W + 4; x += row.lo + r() * (row.hi - row.lo)) {
+      const h = 10 + r() * row.tall | 0;
+      pine(b, x, row.y + (r() * 3 | 0), h, mix(pineCol, bot, row.fade), snowCol && mix(snowCol, bot, row.fade));
+    }
+  }
+
+  info.roofLights = [];
+  for (const hs of HOUSES) house(b, hs, L, info, snowy, christmas);
+
+  const gTop = snowy ? mix(hex('#8b97c0'), hex('#f6f8fc'), L.day) : mix(hex('#24402d'), hex('#6e9a5a'), L.day);
+  const gLo = snowy ? mix(hex('#5a6590'), hex('#d3dbe8'), L.day) : mix(hex('#1a2e22'), hex('#4f7a45'), L.day);
+  info.snow = gTop;
+  for (let x = 0; x < W; x++) {
+    const gy = groundY(x);
+    for (let y = gy; y < 196; y++) {
+      const t = (y - gy) / (196 - gy), k = Math.min(1, Math.floor(t * 3 + dith(x, y)) / 3);
+      b.set(x, y, y === gy ? mix(gTop, [255, 255, 255], 0.2) : mix(gTop, gLo, k));
+    }
+  }
+
+  // a little fence on the left
+  const wood = mix(hex('#2e211b'), hex('#6e5040'), L.day);
+  for (let x = 46; x <= 202; x += 12) {
+    const gy = groundY(x);
+    b.rect(x, gy - 8, 2, 8, wood);
+    if (snowy) b.hline(x, x + 1, gy - 9, gTop);
+    if (x < 202) for (const dy of [6, 3]) {
+      b.hline(x + 2, x + 11, gy - dy, wood);
+      if (snowy) for (let xx = x + 2; xx <= x + 11; xx++) if (hash(xx, dy) > 0.35) b.set(xx, gy - dy - 1, gTop);
+    }
+  }
+
+  // a street lamp, lit after dark
+  info.lampOn = L.day < 0.5;
+  const pole = mix(hex('#1b1a22'), hex('#3a3a44'), L.day), lg = groundY(LAMP.x);
+  b.rect(LAMP.x, LAMP.y + 3, 1, lg - LAMP.y - 3, pole);
+  b.rect(LAMP.x - 2, LAMP.y, 5, 3, pole); b.hline(LAMP.x - 1, LAMP.x + 1, LAMP.y - 1, pole);
+  if (snowy) b.hline(LAMP.x - 1, LAMP.x + 1, LAMP.y - 2, gTop);
+  b.hline(LAMP.x - 1, LAMP.x + 1, LAMP.y + 1, info.lampOn ? hex('#fff0c0') : mix(pole, [200, 200, 200], 0.4));
+  if (info.lampOn) {
+    const warm = hex('#ffd890');
+    for (let y = LAMP.y + 3; y < lg; y++) {
+      const hw = (y - LAMP.y - 3) * 0.5;
+      for (let x = Math.floor(LAMP.x - hw); x <= LAMP.x + hw; x++)
+        if (dith(x, y) < 0.2 * (1 - (y - LAMP.y) / 70)) b.set(x, y, warm, 0.3);
+    }
+    for (let dx = -16; dx <= 16; dx++) for (let dy = -2; dy <= 3; dy++)
+      if ((dx * dx) / 256 + (dy * dy) / 9 < 1 && dith(LAMP.x + dx, lg + dy) < 0.6) b.set(LAMP.x + dx, lg + dy, warm, 0.4);
+  }
+
+  if (s.weather === 'fog') {
+    const fog = mix(bot, [255, 255, 255], 0.35);
+    for (let y = 80; y < 196; y++) for (let x = 0; x < W; x++)
+      if (dith(x, y) < 0.35 + 0.35 * Math.sin((y - 80) / 116 * Math.PI)) b.set(x, y, fog, 0.55);
+  }
+  return b.canvas();
+}
+
+function drawGlass(s, L) {
+  const b = new Buf();
+  if (s.ground === 'snow') {
+    const sn = mix(hex('#9aa5cc'), hex('#f7f9fc'), L.day);
+    const lit = mix(sn, hex('#f1d9b5'), (1 - L.day) * 0.45);
+    for (const p of PANES.slice(2)) for (let x = p.x0; x < p.x1; x++) {
+      const hm = Math.round(3 + 1.6 * Math.sin(x * 0.09 + p.x0) + Math.sin(x * 0.23));
+      for (let k = 0; k < hm; k++) b.set(x, p.y1 - 1 - k, k === hm - 1 ? mix(lit, [255, 255, 255], 0.3) : lit);
+    }
+  }
+  const f = clamp((32 - s.tempF) / 30, 0, 1);
+  if (f > 0) {
+    const frost = hex('#e6f0fb'), R = 8 + f * 26;
+    for (const p of PANES) for (const [cx, cy, sx, sy, k] of [
+      [p.x0, p.y0, 1, 1, 0.7], [p.x1 - 1, p.y0, -1, 1, 0.7], [p.x0, p.y1 - 1, 1, -1, 1.2], [p.x1 - 1, p.y1 - 1, -1, -1, 1.2]]) {
+      const RR = R * k, seed = hash(cx, cy) * 10;
+      for (let dy = 0; dy < RR; dy++) for (let dx = 0; dx < RR; dx++) {
+        const d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+        const spike = 0.5 + 0.5 * Math.sin(ang * 13 + seed) * Math.sin(ang * 5 + seed * 2);
+        const x = cx + dx * sx, y = cy + dy * sy;
+        const lim = RR * (0.42 + 0.4 * spike + 0.15 * hash(x, y));
+        if (d >= lim) continue;
+        const edge = d > lim - 3;
+        if (edge && dith(x, y) > 0.5) continue;
+        b.set(x, y, frost, edge ? 0.4 : 0.6);
+      }
+    }
+  }
+  if (s.weather === 'rain') {
+    const r = rng(5), drop = mix(hex('#8fa0c0'), hex('#e8f0f8'), L.day);
+    for (let i = 0; i < 90; i++) {
+      const p = PANES[i % 4], x = p.x0 + 2 + r() * (p.x1 - p.x0 - 4) | 0, y = p.y0 + 2 + r() * (p.y1 - p.y0 - 8) | 0;
+      b.set(x, y, drop, 0.7); const tail = r() * 5 | 0;
+      for (let k = 1; k <= tail; k++) b.set(x, y + k, drop, 0.35);
+    }
+  }
+  return b.canvas();
+}
+
+function drawRoom(s, L, info) {
+  const b = new Buf(), christmas = s.holiday === 'christmas';
+  const tint = mixf(NIGHT_ROOM, [1, 1, 1], L.day);
+  const C = h => mul(hex(h), tint);
+
+  const [wallHex, dotHex] = WALLS[s.wall] || WALLS.sage;
+  const wall = C(wallHex), dot = C(dotHex);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
+    b.set(x, y, y % 10 === 5 && (x + (y % 20 === 5 ? 0 : 5)) % 10 === 0 ? dot : wall);
+
+  // window casing, with the panes cut out
+  const wood = C('#a0714c'), woodHi = C('#c08d63'), woodLo = C('#76502f');
+  b.rect(CASE.x0, CASE.y0, CASE.x1 - CASE.x0, CASE.y1 - CASE.y0, wood);
+  b.hline(CASE.x0, CASE.x1 - 1, CASE.y0, woodHi);
+  b.rect(CASE.x0, CASE.y0, 1, CASE.y1 - CASE.y0, woodHi);
+  b.rect(CASE.x1 - 1, CASE.y0, 1, CASE.y1 - CASE.y0, woodLo);
+  b.rect(CASE.x1, CASE.y0 + 1, 2, CASE.y1 - CASE.y0, mix(wall, [0, 0, 0], 0.25));
+  for (const p of PANES) {
+    b.clear(p.x0, p.y0, p.x1 - p.x0, p.y1 - p.y0);
+    b.hline(p.x0 - 1, p.x1, p.y0 - 1, woodLo);
+    b.rect(p.x0 - 1, p.y0, 1, p.y1 - p.y0, woodLo);
+    b.rect(p.x1, p.y0, 1, p.y1 - p.y0, woodHi);
+  }
+
+  // sill
+  b.rect(22, 196, 436, 7, C('#c0915f')); b.hline(22, 457, 196, C('#dcae7a'));
+  b.rect(22, 203, 436, 6, C('#80593a')); b.hline(22, 457, 208, C('#5e3f28'));
+  b.rect(24, 209, 432, 3, mix(wall, [0, 0, 0], 0.3), 0.6);
+
+  objects(b, C, info, christmas);
+  curtains(b, C, s.curtain);
+
+  info.bulbs = [];
+  if (christmas) {
+    const wire = C('#1e3a27');
+    let n = 0;
+    for (let i = 0; i < HOOKS.length - 1; i++) {
+      const xa = HOOKS[i], xb = HOOKS[i + 1];
+      for (let x = xa; x <= xb; x++) {
+        const t = (x - xa) / (xb - xa), y = Math.round(11 + 40 * t * (1 - t));
+        b.set(x, y, wire);
+        if ((x - xa) % 7 === 3) info.bulbs.push({ x, y: y + 1, c: n++ % BULBS.length });
+      }
+      b.rect(xa - 1, 10, 3, 2, C('#3a2a20'));
+    }
+  }
+
+  const night = 1 - L.day;
+  b.glow(FLAME.x + 1, FLAME.y + 3, 95, hex('#ffb357'), 0.34 * night);
+  b.glow(470, 250, 230, hex('#ffc070'), 0.2 * night);
+  if (christmas) b.glow(372, 178, 40, hex('#ffcf80'), 0.18 * night);
+  return b.canvas();
+}
+
+// Curtain fabrics. Each maps a point on the unfolded fabric (u across, y down)
+// to a color; folds and light are applied on top.
+const SPRIG = ['..g..', '.ggg.', '..g.r', '.....'];   // a tiny leaf and a berry
+export const CURTAINS = {
+  linen: (u, y) => (hash(u * 7 + 3, y) > 0.93 ? '#e2dccf' : '#efebe3'),
+  gingham: (u, y) => {
+    const a = (u >> 2) & 1, b = (y >> 2) & 1;
+    return a && b ? '#8fa688' : a || b ? '#c9d3c0' : '#f0ebe0';
+  },
+  ticking: (u, y) => { const k = u % 14; return k === 2 || k === 3 || k === 6 ? '#7d93a6' : '#efe9dd'; },
+  sprig: (u, y) => {
+    const row = Math.floor(y / 9), cu = (u + (row % 2) * 6) % 12, cy = y % 9;
+    const ch = cy < SPRIG.length && cu < 5 ? SPRIG[cy][cu] : '.';
+    return ch === 'g' ? '#8aa37e' : ch === 'r' ? '#c0704a' : '#f1ece1';
+  },
+  plaid: (u, y) => {
+    const a = u % 14, b = y % 14, sv = a === 5 || a === 6, sh = b === 5 || b === 6;
+    return sv && sh ? '#7f9479' : sv || sh ? '#b4c2a9' : a === 10 || b === 10 ? '#c0704a' : '#ece6d8';
+  },
+  mustard: (u, y) => {
+    const a = (u >> 2) & 1, b = (y >> 2) & 1;
+    return a && b ? '#c08a2e' : a || b ? '#dfb764' : '#f3e7c9';
+  },
+};
+
+function curtains(b, C, style) {
+  const fabric = CURTAINS[style] || CURTAINS.linen;
+  const tie = C('#b4976a'), tieLo = C('#8c7149');
+  for (let y = 4; y < 206; y++) {
+    const w = y <= 128 ? Math.round(52 - (y - 4) * 26 / 124) : Math.round(26 + (y - 128) * 0.24);
+    for (let u = 0; u < w; u++) {
+      const uu = Math.floor(u * 52 / w);                // the fabric bunches up at the tieback
+      const fold = 0.5 + 0.5 * Math.cos(uu / 8.5 * Math.PI * 2);
+      const k = Math.min(2, Math.floor(fold * 2.2 + dith(u, y) * 0.9));
+      let c = C(fabric(uu, y));
+      c = mix(c, mul(c, [0.8, 0.78, 0.76]), k / 2);      // shadow in the folds
+      if (u === w - 1) c = mul(c, [0.75, 0.72, 0.7]);   // inner edge
+      if (y >= 203) c = mul(c, [0.85, 0.83, 0.8]);       // hem
+      b.set(4 + u, y, c); b.set(W - 5 - u, y, c);
+    }
+  }
+  for (let y = 124; y < 130; y++) for (let u = 0; u < 29; u++) {
+    const c = (u + y) % 3 === 0 ? tieLo : tie;          // twisted jute tieback
+    b.set(4 + u, y, c); b.set(W - 5 - u, y, c);
+  }
+  const rod = C('#3e2b22');
+  b.rect(2, 2, W - 4, 2, rod); b.rect(0, 1, 4, 4, rod); b.rect(W - 4, 1, 4, 4, rod);
+  for (let x = 6; x < 58; x += 7) { b.rect(x, 3, 2, 3, rod); b.rect(W - 8 - (x - 6), 3, 2, 3, rod); }
+}
+
+function objects(b, C, info, christmas) {
+  // candle in a brass holder
+  const brass = C('#c99d45'), wax = C('#f1e8d2'), waxLo = C('#d2c4a4');
+  b.rect(58, 197, 16, 2, brass); b.hline(59, 72, 196, C('#e2bd64'));
+  b.rect(62, 180, 7, 17, wax); b.rect(67, 180, 2, 17, waxLo);
+  b.set(62, 181, waxLo); b.set(63, 182, wax); b.rect(62, 180, 1, 3, C('#e8dcc0'));
+  b.set(65, 178, C('#2b2020')); b.set(65, 179, C('#2b2020'));
+  // mug of cocoa with a little heart
+  const mug = C('#ece2cf'), mugLo = C('#cbbfa8');
+  b.rect(88, 186, 13, 12, mug); b.rect(98, 186, 3, 12, mugLo);
+  b.hline(88, 100, 186, C('#f8f1e3')); b.hline(89, 99, 187, C('#6b3f2a'));
+  for (const [x, y] of [[101, 189], [102, 189], [103, 190], [103, 191], [103, 192], [103, 193], [102, 194], [101, 194]]) b.set(x, y, mugLo);
+  for (const [x, y] of [[92, 190], [94, 190], [91, 191], [92, 191], [93, 191], [94, 191], [95, 191], [92, 192], [93, 192], [94, 192], [93, 193]]) b.set(x, y, C('#d0505a'));
+  // stack of books
+  for (const [x, y, w, col] of [[398, 191, 28, '#8e3b35'], [400, 187, 25, '#3e5b6e'], [397, 183, 27, '#c9a04a']]) {
+    b.rect(x, y, w, 4, C(col)); b.rect(x + w - 2, y + 1, 2, 2, C('#f2e8d2')); b.hline(x, x + w - 1, y, mix(C(col), [255, 255, 255], 0.2));
+  }
+  // a little pot: Christmas tree in December, a sprout otherwise
+  const pot = C('#b5603c');
+  b.rect(366, 190, 12, 8, pot); b.rect(365, 189, 14, 2, C('#cf7a52')); b.rect(375, 191, 2, 6, C('#934a2d'));
+  info.treeLights = [];
+  if (christmas) {
+    const g = C('#2f6a45'), gl = C('#4a8a5c');
+    for (let i = 0; i < 22; i++) {
+      const y = 167 + i, half = Math.min(Math.floor((i % 7) * 0.9 + Math.floor(i / 7) * 1.7), 9);
+      for (let dx = -half; dx <= half; dx++) b.set(371 + dx, y, dx < 0 && i % 7 < 2 ? gl : g);
+      if (i > 3 && i % 3 === 1) info.treeLights.push({ x: 371 + (i % 2 ? -1 : 1) * Math.floor(half * 0.6), y });
+    }
+    const star = C('#f5cf4f');
+    for (const [x, y] of [[371, 163], [370, 164], [371, 164], [372, 164], [371, 165], [369, 164], [373, 164]]) b.set(x, y, star);
+    // a gift
+    const red = C('#b8333a'), gold = C('#e8c25a');
+    b.rect(338, 190, 13, 8, red); b.rect(343, 190, 3, 8, gold); b.hline(338, 350, 193, gold);
+    for (const [x, y] of [[342, 188], [343, 189], [346, 189], [347, 188], [344, 189], [345, 189]]) b.set(x, y, gold);
+  } else {
+    const leaf = C('#6fae5a');
+    b.rect(371, 180, 1, 9, C('#4f8a40'));
+    disc(b, 367, 180, 3, leaf); disc(b, 375, 178, 3, leaf);
+  }
+}
+
+function makeParticles(s) {
+  const r = rng(3), out = [];
+  if (s.weather === 'snow') {
+    const n = Math.round(60 + 220 * s.intensity);
+    for (let i = 0; i < n; i++) {
+      const near = r() > 0.6;
+      out.push({ x: r() * W, y: r() * 196, near, big: near && r() < 0.3, v: near ? 14 + r() * 9 : 6 + r() * 5, ph: r() * 6.28 });
+    }
+  } else if (s.weather === 'rain') {
+    for (let i = 0; i < 150 * s.intensity + 30; i++) out.push({ x: r() * W, y: r() * 196, v: 150 + r() * 70, rain: true });
+  }
+  return out;
+}
+
+export function createScene(canvas) {
+  const ctx = canvas.getContext('2d');
+  let s, L, layers, info, parts, last = 0, prev = 0, frame = 0;
+  const r = rng(99);
+
+  function set(state) {
+    s = state; L = light(s); info = {};
+    layers = { out: drawOutside(s, L, info), glass: drawGlass(s, L), room: drawRoom(s, L, info) };
+    parts = makeParticles(s);
+  }
+
+  function px(x, y, c, a = 1) { ctx.fillStyle = rgba(c, a); ctx.fillRect(x | 0, y | 0, 1, 1); }
+
+  function draw(t, dt) {
+    frame++;
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(layers.out, 0, 0);
+    for (const st of info.stars) px(st.x, st.y, [235, 235, 255], st.a * (0.6 + 0.4 * Math.sin(t * 0.002 + st.p)));
+    for (const l of info.roofLights) {
+      const on = (Math.floor(t / 700) + l.i) % 3 !== 0;
+      px(l.x, l.y, BULBS[l.i % BULBS.length], on ? 1 : 0.25);
+    }
+
+    const flake = mix(info.snow, [255, 255, 255], 0.5), farFlake = mix(info.snow, info.sky, 0.3), warm = hex('#ffe6b0');
+    const rainCol = mix(hex('#7f8db0'), hex('#c4d0e0'), L.day);
+    for (const p of parts) {
+      p.y += p.v * dt;
+      if (p.rain) {
+        p.x += s.wind * 40 * dt;
+        for (let k = 0; k < 4; k++) px(p.x - s.wind * k * 0.4, p.y - k, rainCol, 0.55);
+      } else {
+        p.x += s.wind * p.v * 0.8 * dt + Math.sin(t * 0.0015 + p.ph) * 0.15;
+        const inLamp = info.lampOn && p.y > LAMP.y + 3 && Math.abs(p.x - LAMP.x) < (p.y - LAMP.y - 3) * 0.5;
+        const c = inLamp ? warm : p.near ? flake : farFlake;
+        px(p.x, p.y, c, p.near ? 1 : 0.8);
+        if (p.big) { px(p.x + 1, p.y, c); px(p.x, p.y + 1, c); px(p.x + 1, p.y + 1, c, 0.7); }
+      }
+      if (p.y > 197) { p.y = -3; p.x = r() * W; }
+      if (p.x < -4) p.x += W + 8; else if (p.x > W + 4) p.x -= W + 8;
+    }
+
+    ctx.drawImage(layers.glass, 0, 0);
+    ctx.drawImage(layers.room, 0, 0);
+
+    for (let i = 0; i < info.bulbs.length; i++) {
+      const bl = info.bulbs[i], c = BULBS[bl.c];
+      const on = Math.sin(t * 0.0019 * (1 + (i % 3) * 0.35) + i * 1.7) > -0.55;
+      px(bl.x, bl.y, [40, 50, 40]);
+      ctx.fillStyle = rgba(on ? c : mix(c, [20, 20, 30], 0.6)); ctx.fillRect(bl.x, bl.y + 1, 2, 3);
+      if (on) {
+        for (const [dx, dy] of [[-1, 2], [2, 2], [0, 4], [1, 4], [0, 0], [1, 0]]) px(bl.x + dx, bl.y + dy, c, 0.35);
+        for (const [dx, dy] of [[-2, 2], [3, 2], [0, 5], [1, 5]]) px(bl.x + dx, bl.y + dy, c, 0.15);
+      }
+    }
+    for (let i = 0; i < info.treeLights.length; i++) {
+      const tl = info.treeLights[i];
+      if (hash(Math.floor(t / 450), i) > 0.3) px(tl.x, tl.y, BULBS[i % BULBS.length]);
+    }
+
+    // candle flame
+    const F = [
+      ['.y.', '.y.', 'yyy', 'ywy', 'ywy', '.o.'], ['..y', '.y.', 'yyy', 'ywy', 'ywy', '.o.'],
+      ['y..', '.y.', 'yyy', 'ywy', 'oyo', '.o.'], ['...', '.y.', 'yyy', 'ywy', 'ywy', '.o.']];
+    const fcol = { y: hex('#ffd24a'), w: hex('#fff8e0'), o: hex('#ff8a2a') };
+    const fr = F[Math.floor(hash(Math.floor(t / 110), 7) * 4)];
+    fr.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') px(FLAME.x - 1 + i, FLAME.y + j, fcol[ch]); }));
+    const fl = 0.18 + 0.06 * Math.sin(t * 0.013);
+    for (let dy = -4; dy <= 8; dy++) for (let dx = -5; dx <= 5; dx++) {
+      const d = Math.hypot(dx, dy - 2); if (d > 2.5 && d < 6 && dith(FLAME.x + dx, FLAME.y + dy) < 0.5) px(FLAME.x + dx, FLAME.y + dy, hex('#ffc860'), fl);
+    }
+
+    // steam from the cocoa
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 14; i++) {
+      if ((i + (frame >> 1) + k) % 4 === 0) continue;
+      const y = 184 - i * 1.4, x = 92 + k * 4 + Math.round(Math.sin(i * 0.5 - t * 0.003 + k * 2) * 1.5);
+      px(x, y, [245, 240, 235], 0.32 * (1 - i / 14));
+    }
+  }
+
+  function tick(now) {
+    if (now - last >= 1000 / 12) {
+      const dt = prev ? Math.min(0.2, (now - prev) / 1000) : 0;
+      prev = now; last = now; draw(now, dt);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  return { set, start() { requestAnimationFrame(tick); } };
+}
