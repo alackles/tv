@@ -32,6 +32,17 @@ Who decided what, and why. Acacia's choices are marked as hers; the rest are con
 - The Ghibli references were about the vibe. No Ghibli characters get drawn.
 - Next: a visual mockup on the hub's mockups page. Code for the TV comes after she has seen it.
 
+### Mockup 1 feedback (2026-12-17)
+
+Acacia and Katie both love it. Kept as is: the simple drawn app logos, the scene outside matching the real weather, today and tomorrow in the weather panel, and the Daughter screen ("I LOVE the daughter screen").
+
+Changes Acacia asked for, all built in mockup 2:
+- No minimize/maximize/close on the panels, since they don't do anything.
+- **Plain white linen curtains**, like the household's real ones.
+- **The four panels live in the four window panes**, as if etched into frosted glass. At screensaver time **the frost clears**, leaving just the outside.
+- The apps and the Daughter screen should feel more **physically part of the room**. Claude's take: apps as wooden-framed pictures hung on nails (the plain tiles stay as a toggle), Daughter's greeting written in frost, and the poster string tied to hooks on the window frame. Awaiting her reaction.
+- Wall color: open. Mockup 2 has sage, cream, blue, clay and plum to compare; Claude leans sage.
+
 ## Conventions (Claude)
 
 - Every command that changes the TV is logged in `ADB-LOG.md` with its undo, so nothing needs a factory reset to back out.
