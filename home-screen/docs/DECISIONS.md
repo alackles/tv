@@ -80,3 +80,5 @@ Changes Acacia asked for, all built in mockup 2:
 - Package visibility via `<queries>` for MAIN intents rather than `QUERY_ALL_PACKAGES`: it's all the launcher needs.
 - The Home alias ships enabled from v3: Android 14 blocks `pm enable` from adb on manifest-disabled components, so the v1 safety latch couldn't be opened. The HOME role (not the manifest) decides what Home is.
 - Screensaver: Acacia OK'd replacing Ambient with Windowsill's idle view alongside step 5; she's fine with it running warm ("mostly just in case we forget to turn the TV off"; the TV sleeps after 4 h anyway, `sleep_timeout` 14400000). Done.
+- **Home via an accessibility service** (Acacia, 2026-12-17), not by disabling Google's apps. launcherx's HOME priority beats the role; disabling it hands Home to setupwraith, and disabling setupwraith risks system updates (it holds `SystemUpdateService`). Her terms: "if it's too annoying or bad we'll try the update-service option or explore other ideas."
+- Near-boot only: the watcher opens Windowsill on start only within 5 min of boot, so app updates don't pop it over a show. deploy.sh brings it back after an install if Google's home is showing.

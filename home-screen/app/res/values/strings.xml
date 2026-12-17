@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_watcher_description">Makes the Home button open Windowsill instead of the Google TV home screen. Turn it off to get Google\'s home screen back.</string>
+</resources>

@@ -20,6 +20,11 @@ fi
 if [ "${1:-}" != "--web-only" ]; then
     app/build.sh
     adb install -r app/build/windowsill.apk
+    # Installing kills Windowsill, so the TV falls back to Google's home
+    # underneath. Put Windowsill back, but only if that's what's showing.
+    if adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -q 'launcherx/.home.HomeActivity'; then
+        adb shell am start -n $PKG/.MainActivity >/dev/null
+    fi
 fi
 
 # The app's files dir only exists once the app has run (Android makes it
