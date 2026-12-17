@@ -17,7 +17,7 @@ Start with `DECISIONS.md` (Acacia's choices, the design), then `DEVICE.md` (what
 
 ## Next: build it for the TV
 
-Proposed to Acacia on 2026-12-17; wait for her go-ahead before starting.
+**Acacia gave the go-ahead for steps 1–4 on 2026-12-17.** Start there in a fresh session. Stop before step 5 (making it Home) and check with her: that's the first change the household would see.
 
 1. Toolchain on church: JDK, Android command-line tools, Gradle, all under `~/.local/opt`.
 2. Copy the page into `home-screen/web/`, without the mockup controls. Apps and Daughter's rotation go in an editable config file, the way `remote/layout.yaml` works.
@@ -25,6 +25,12 @@ Proposed to Acacia on 2026-12-17; wait for her go-ahead before starting.
 4. Install it **without** making it Home; start it with `am start`. Measure memory and start time against launcherx (~150 MB). Log the install in ADB-LOG.md.
 5. Then, with her OK: make it Home with `cmd role add-role-holder android.app.role.HOME <pkg>` (undo: give the role back to `com.google.android.apps.tv.launcherx`). Test the Home button from both phone remotes, casting, Settings, and waking the TV.
 6. Later: town data pushed by a church timer; Daughter deep links (HBO Max for the Ghibli films, Plex for Blue's Clues and Mister Rogers; Plex artwork for the posters); a DreamService screensaver; more holidays; `cal` in the today panel; telemetry.
+
+## Lessons from the mockup work
+
+- Don't use `mix()` (it rounds) for light multipliers: tints like 0.5 became 1 and turned the room magenta. That's why `mixf()` exists.
+- HTML things that live in the room (frames, string, hooks) need the room's night tint: use `roomColor()` from scene.js.
+- Check legibility at TV scale with a screenshot before trusting a pixel font.
 
 ## Open questions
 
