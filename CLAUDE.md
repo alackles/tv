@@ -7,6 +7,7 @@ Each project is a subfolder. Ideas waiting in `~/apps/TODO.md` for this repo: ca
 | Dir | What | State |
 | --- | --- | --- |
 | `remote/` | Phone remote, a pinnable web app at `https://remote.example.ts.net` | v1 live and paired 2026-12-17; in use, tuning from real use (see `remote/docs/HANDOFF.md`) |
+| `home-screen/` | Replacing or cleaning up the Google TV home screen (ads, telemetry) | Not started. Ideas only: start from `home-screen/SEED.md` and ask Acacia its questions first. Free rein here isn't confirmed: it changes a device the whole household uses. |
 
 ## How Acacia wants to work on this
 
