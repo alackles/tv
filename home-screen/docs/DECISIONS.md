@@ -20,7 +20,9 @@ Who decided what, and why. Acacia's choices are marked as hers; the rest are con
 - Also on the page: **clock and date**, **weather**, **today on the family calendar** (blank until `cal` exists), and **one item from `town`**.
 - **No "recently playing."**
 - **Daughter selector**, not built in the first pass but designed in from the start: a button that opens a screen with Daughter's current rotation, as pictures in one row along the bottom so she can point at one. Each has the name she uses in big text. Acacia edits the rotation by asking Claude. Current rotation: Kiki's Delivery Service (KIKI), Spirited Away (CHIHIRO), Howl's Moving Castle (HOWL), My Neighbor Totoro (TOTORO). Sometimes also Blue's Clues (BLUE'S CLUES) and Mister Rogers' Neighborhood (ROGERS): all six if six fit comfortably.
-- Katie is gathering visual design references.
+- Where Daughter's shows play: Blue's Clues and Mister Rogers on **Plex**. The Ghibli films on **HBO Max**; if deep links don't work there, they can go onto Plex instead.
+- The Daughter button gets **its own spot** on the main page, not a tile in the app row.
+- Katie's references are in `home-screen/references/` (found by searching "stream overlay"): a cozy, cutesy, digital-but-nature look. Katie wants it to **change with the seasons**, and she loves holidays, Christmas most of all. Acacia would like it to **follow the weather outside**.
 
 ## Conventions (Claude)
 

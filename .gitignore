@@ -5,3 +5,6 @@ __pycache__/
 .env.*
 # The pairing certificate and key: whoever holds them can control the TV.
 .pairing/
+
+# Other people's artwork, saved as design references only
+home-screen/references/
