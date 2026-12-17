@@ -24,6 +24,14 @@ Who decided what, and why. Acacia's choices are marked as hers; the rest are con
 - The Daughter button gets **its own spot** on the main page, not a tile in the app row.
 - Katie's references are in `home-screen/references/` (found by searching "stream overlay"): a cozy, cutesy, digital-but-nature look. Katie wants it to **change with the seasons**, and she loves holidays, Christmas most of all. Acacia would like it to **follow the weather outside**.
 
+### Art direction (2026-12-17)
+
+- **Pixel art, drawn in code by Claude.** Simple assets are fine. If Katie dislikes one, she may draw her own replacement, so keep drawn assets swappable.
+- The home screen is a **windowsill**: a window onto the real weather and time of day, seasonal objects on the sill, holiday decorations on top, and the clock, weather, calendar, town, and app tiles as cozy overlay panels.
+- **Idle mode doubles as the screensaver:** after a while the panels fade, leaving just the window. Acacia loves this.
+- The Ghibli references were about the vibe. No Ghibli characters get drawn.
+- Next: a visual mockup on the hub's mockups page. Code for the TV comes after she has seen it.
+
 ## Conventions (Claude)
 
 - Every command that changes the TV is logged in `ADB-LOG.md` with its undo, so nothing needs a factory reset to back out.
