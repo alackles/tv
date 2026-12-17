@@ -1,0 +1,27 @@
+[project]
+name = "tv-remote"
+version = "0.1.0"
+description = "Phone remote for the Chromecast with Google TV"
+authors = [
+    { name = "Acacia Ackles", email = "alackles@protonmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "androidtvremote2>=0.3.3",
+    "fastapi>=0.168.2",
+    "pyyaml>=6.0.5",
+    "uvicorn[standard]>=0.58.0",
+    "zeroconf>=0.154.1",
+]
+
+[project.scripts]
+tv-remote = "tv_remote:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

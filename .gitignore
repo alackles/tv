@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+.env.*
+# The pairing certificate and key: whoever holds them can control the TV.
+.pairing/

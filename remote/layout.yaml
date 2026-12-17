@@ -1,0 +1,46 @@
+# What the remote's buttons do. The server rereads this file when it changes,
+# so edits apply on the next button press (reload the page for app buttons).
+#
+# Key names come from androidtvremote2's RemoteKeyCode list, without the
+# KEYCODE_ prefix (DPAD_UP, MEDIA_PLAY_PAUSE, ...).
+
+# Quick-launch buttons, in order. `launch` is an Android package name or an app link URL.
+apps:
+  - id: plex
+    label: Plex
+    launch: com.plexapp.android
+    color: "#e5a00d"
+  - id: hbo
+    label: HBO Max
+    launch: com.wbd.stream
+    color: "#7b2cf5"
+  - id: youtube
+    label: YouTube
+    launch: com.google.android.youtube.tv
+    color: "#ff0033"
+
+# Named actions used by the page's fixed buttons.
+#   key:     key to send
+#   repeat:  keep sending while the button is held
+#   per_app: a different key when a given app (package name) is in front
+actions:
+  up:    { key: DPAD_UP, repeat: true }
+  down:  { key: DPAD_DOWN, repeat: true }
+  left:  { key: DPAD_LEFT, repeat: true }
+  right: { key: DPAD_RIGHT, repeat: true }
+  ok:    { key: DPAD_CENTER }
+  back:  { key: BACK }
+  home:  { key: HOME }
+  power: { key: POWER }
+  play_pause: { key: MEDIA_PLAY_PAUSE }
+  # Each app decides how far these jump. Tune per app once tested.
+  skip_back:
+    key: MEDIA_REWIND
+    repeat: true
+    per_app: {}
+  skip_forward:
+    key: MEDIA_FAST_FORWARD
+    repeat: true
+    per_app: {}
+  backspace: { key: DEL, repeat: true }
+  enter: { key: ENTER }
