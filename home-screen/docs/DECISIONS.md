@@ -78,3 +78,5 @@ Changes Acacia asked for, all built in mockup 2:
 - The HOME intent filter is on a disabled `activity-alias`, enabled only in step 5: installing the app can't change what the Home button does.
 - The page is served from the app's external files dir under `https://appassets.androidplatform.net/` (intercepted, never hits the network): WebView blocks ES modules and `fetch()` on `file://`, and pushing over ADB means page edits need no reinstall.
 - Package visibility via `<queries>` for MAIN intents rather than `QUERY_ALL_PACKAGES`: it's all the launcher needs.
+- The Home alias ships enabled from v3: Android 14 blocks `pm enable` from adb on manifest-disabled components, so the v1 safety latch couldn't be opened. The HOME role (not the manifest) decides what Home is.
+- Screensaver: Acacia OK'd replacing Ambient with Windowsill's idle view alongside step 5; she's fine with it running warm ("mostly just in case we forget to turn the TV off"; the TV sleeps after 4 h anyway, `sleep_timeout` 14400000). Done.

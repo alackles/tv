@@ -4,137 +4,33 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
-import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
-import android.webkit.WebChromeClient;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
-import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.webkit.WebViewClient;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.nio.file.Files;
-
-/**
- * The home screen: one full-screen WebView showing web/.
- *
- * The page lives in the app's external files dir, pushed there by deploy.sh,
- * so changing it needs no reinstall. It's served under a made-up https origin
- * (the host androidx's WebViewAssetLoader uses, which never resolves) rather
- * than file://, because WebView blocks ES modules and fetch() on file://.
- */
+/** The home screen: one full-screen WebView showing web/ (see Page). */
 public class MainActivity extends Activity {
-    static final String TAG = "windowsill";
-    static final String ORIGIN = "https://appassets.androidplatform.net/";
+    static final String TAG = Page.TAG;
 
     private WebView web;
-    private File root;
     private String loadedStamp = "";
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        root = new File(getExternalFilesDir(null), "web");
-        WebView.setWebContentsDebuggingEnabled(true);   // chrome://inspect over adb, for debugging from church
-
-        web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(0x14, 0x10, 0x18));
-        WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
-        s.setMediaPlaybackRequiresUserGesture(false);
+        web = Page.make(this);
         web.addJavascriptInterface(new Bridge(), "TV");
-        web.setWebViewClient(new WebViewClient() {
-            @Override
-            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
-                return serve(req.getUrl());
-            }
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-                return !req.getUrl().toString().startsWith(ORIGIN);   // never navigate away from the page
-            }
-        });
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public boolean onConsoleMessage(ConsoleMessage m) {
-                Log.i(TAG, "js: " + m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
-                return true;
-            }
-        });
         setContentView(web);
         web.requestFocus();
         load();
     }
 
     private void load() {
-        loadedStamp = stamp();
-        web.loadUrl(ORIGIN + "index.html");
-    }
-
-    /** deploy.sh writes web/STAMP on each push; a new one means reload on next resume. */
-    private String stamp() {
-        try {
-            return new String(Files.readAllBytes(new File(root, "STAMP").toPath())).trim();
-        } catch (IOException e) {
-            return "";
-        }
-    }
-
-    /** Answer requests for our made-up origin from root; let everything else go to the network. */
-    private WebResourceResponse serve(Uri url) {
-        String u = url.toString();
-        if (!u.startsWith(ORIGIN)) return null;
-        String path = url.getPath();
-        if (path == null || path.equals("/")) path = "/index.html";
-        try {
-            File f = new File(root, path).getCanonicalFile();
-            if (!f.getPath().startsWith(root.getCanonicalPath() + File.separator) || !f.isFile()) {
-                return notFound(path);
-            }
-            WebResourceResponse r = new WebResourceResponse(mime(f.getName()), "utf-8", new FileInputStream(f));
-            r.setResponseHeaders(java.util.Collections.singletonMap("Cache-Control", "no-cache"));
-            return r;
-        } catch (IOException e) {
-            return notFound(path);
-        }
-    }
-
-    private WebResourceResponse notFound(String path) {
-        Log.w(TAG, "not found: " + path);
-        String body = path.endsWith("index.html")
-            ? "<body style='background:#141018;color:#f7efdf;font:24px sans-serif;padding:2em'>"
-              + "The home screen's files aren't on the TV yet. Run deploy.sh on church.</body>"
-            : "";
-        WebResourceResponse r = new WebResourceResponse("text/html", "utf-8",
-            new java.io.ByteArrayInputStream(body.getBytes()));
-        r.setStatusCodeAndReasonPhrase(404, "Not Found");
-        return r;
-    }
-
-    private static String mime(String name) {
-        String ext = name.substring(name.lastIndexOf('.') + 1).toLowerCase();
-        switch (ext) {
-            case "html": return "text/html";
-            case "js": return "text/javascript";
-            case "css": return "text/css";
-            case "json": return "application/json";
-            case "png": return "image/png";
-            case "jpg": case "jpeg": return "image/jpeg";
-            case "svg": return "image/svg+xml";
-            case "ttf": return "font/ttf";
-            case "woff2": return "font/woff2";
-            default: return "application/octet-stream";
-        }
+        loadedStamp = Page.stamp(this);
+        web.loadUrl(Page.ORIGIN + "index.html");
     }
 
     private void js(String code) {
@@ -159,16 +55,17 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
-        web.resumeTimers();
-        if (!stamp().equals(loadedStamp)) load();   // new files were pushed while we were away
+        Page.homeShown(web, true);
+        if (!Page.stamp(this).equals(loadedStamp)) load();   // new files were pushed while we were away
         else js("window.tvResume && tvResume()");
     }
 
-    // While another app is in front, stop the page's timers and animation entirely.
+    // While another app is in front, stop the page's timers and animation entirely
+    // (unless the screensaver is showing; see Page.shown).
     @Override
     protected void onPause() {
         web.onPause();
-        web.pauseTimers();
+        Page.homeShown(web, false);
         super.onPause();
     }
 

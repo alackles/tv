@@ -282,7 +282,7 @@ setInterval(() => { if (view !== 'idle') stage.classList.toggle('beat'); }, 600)
 // Called by the Android side: Back goes to the home view, Home resets it, resume refreshes.
 window.tvBack = () => { poke(); setView(view === 'home' ? 'idle' : 'home'); };   // Back on home clears the glass
 window.tvHome = () => { poke(); idx.home = 1; setView('home'); focus(); };
-window.tvResume = () => { poke(); tickClock(true); if (Date.now() - lastWeather > 10 * 60e3) fetchWeather(); };
+window.tvResume = () => { poke(); if (view === 'idle') setView('home'); tickClock(true); if (Date.now() - lastWeather > 10 * 60e3) fetchWeather(); };
 
 // ---------- panels from state ----------
 const fmtHour = h => { const hh = Math.floor(h) % 24, mm = Math.floor((h - Math.floor(h)) * 60 + 1e-6); return `${(hh + 11) % 12 + 1}:${String(mm).padStart(2, '0')}`; };

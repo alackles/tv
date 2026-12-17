@@ -3,8 +3,8 @@
      showing web/ (pushed over ADB into the app's external files dir). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.alackles.windowsill"
-    android:versionCode="1"
-    android:versionName="0.1">
+    android:versionCode="3"
+    android:versionName="0.3">
 
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -39,14 +39,15 @@
             </intent-filter>
         </activity>
 
-        <!-- Being Home. Disabled when installed, so installing can't change
-             what the Home button does. Step 5 turns it on:
-               pm enable com.alackles.windowsill/.Home
-             then gives it the HOME role. -->
+        <!-- Being Home. Version 1 shipped this alias disabled so installing
+             couldn't touch the Home button, but Android 14 won't let adb enable
+             a manifest-disabled component, so it ships enabled now. Which app
+             is Home is the HOME role:
+               cmd role add-role-holder android.app.role.HOME com.alackles.windowsill
+             (undo: the same with com.google.android.apps.tv.launcherx). -->
         <activity-alias
             android:name=".Home"
             android:targetActivity=".MainActivity"
-            android:enabled="false"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -54,5 +55,18 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
+
+        <!-- The screensaver: the page's idle view. Chosen with
+               settings put secure screensaver_components com.alackles.windowsill/.Dream -->
+        <service
+            android:name=".Dream"
+            android:label="Windowsill"
+            android:exported="true"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
