@@ -34,5 +34,4 @@ Start with `DECISIONS.md` (Acacia's choices, the design), then `DEVICE.md` (what
 
 ## Open questions
 
-- Is Christmas by Dec 25 a target? Claude suggested it twice; Acacia hasn't said.
 - Holiday list and family birthdays: ask Katie.
