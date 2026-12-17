@@ -254,6 +254,9 @@ addEventListener('keydown', e => {
 });
 stage.addEventListener('click', () => { poke(); if (view === 'idle') setView('home'); });
 
+// The focused tile's swing and sparkle (see .beat in style.css).
+setInterval(() => { if (view !== 'idle') stage.classList.toggle('beat'); }, 600);
+
 // Called by the Android side: Back goes to the home view, Home resets it, resume refreshes.
 window.tvBack = () => { poke(); setView('home'); };
 window.tvHome = () => { poke(); idx.home = 1; setView('home'); focus(); };

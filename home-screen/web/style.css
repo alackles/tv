@@ -59,13 +59,16 @@ body { font-family: Jersey, monospace; color: var(--ink); font-variant-ligatures
 .ring { position: absolute; inset: -3px; border: 1px solid var(--glint); clip-path: var(--notch); opacity: 0; }
 .spark { position: absolute; width: 1px; height: 1px; background: var(--glint); opacity: 0;
   box-shadow: 1px 0 var(--glint), -1px 0 var(--glint), 0 1px var(--glint), 0 -1px var(--glint); }
-.spark.a { right: -5px; top: -5px; } .spark.b { left: -5px; bottom: -5px; animation-delay: .5s !important; }
+.spark.a { right: -5px; top: -5px; } .spark.b { left: -5px; bottom: -5px; }
 .hanger { position: absolute; left: 0; top: -10px; height: 10px; image-rendering: pixelated; display: none; }
-.tile.focus { animation: bob 1s steps(1) infinite; }
+/* The focused tile's bob, swing and sparkle flip with .beat, which ui.js toggles
+   twice a second. (Infinite CSS animations made the TV render 60 frames a
+   second even though these only change twice a second.) */
+.tile.focus { transform: translateY(-3px); }
+.beat .tile.focus { transform: translateY(-4px); }
 .tile.focus .ring { opacity: 1; }
-.tile.focus .spark { animation: twinkle 1s steps(1) infinite; }
-@keyframes bob { 0% { transform: translateY(-3px); } 50% { transform: translateY(-4px); } }
-@keyframes twinkle { 0% { opacity: 1; } 50% { opacity: 0; } }
+.tile.focus .spark.a, .beat .tile.focus .spark.b { opacity: 1; }
+.beat .tile.focus .spark.a { opacity: 0; }
 
 /* "hung frames": wooden picture frames on nails */
 #dock.frames { top: 226px; gap: 8px; }
@@ -75,8 +78,8 @@ body { font-family: Jersey, monospace; color: var(--ink); font-variant-ligatures
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); }
 #dock.frames .ring { clip-path: none; }
 #dock.frames .tile { transform-origin: 50% -9px; }
-#dock.frames .tile.focus { animation: swing 1.2s steps(1) infinite; }
-@keyframes swing { 0% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+#dock.frames .tile.focus { transform: rotate(-2deg); }
+.beat #dock.frames .tile.focus { transform: rotate(2deg); }
 
 .tile.sign { width: 76px; height: 30px; margin: 3px 8px 0 0; }
 .tile.sign .face { border: 0; clip-path: none; }

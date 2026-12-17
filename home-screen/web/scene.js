@@ -265,7 +265,7 @@ function drawOutside(s, L, info) {
     for (let y = 80; y < 196; y++) for (let x = 0; x < W; x++)
       if (dith(x, y) < 0.35 + 0.35 * Math.sin((y - 80) / 116 * Math.PI)) b.set(x, y, fog, 0.55);
   }
-  return b.canvas();
+  return b;
 }
 
 function drawGlass(s, L) {
@@ -304,7 +304,7 @@ function drawGlass(s, L) {
       for (let k = 1; k <= tail; k++) b.set(x, y + k, drop, 0.35);
     }
   }
-  return b.canvas();
+  return b;
 }
 
 function drawRoom(s, L, info) {
@@ -358,7 +358,7 @@ function drawRoom(s, L, info) {
   b.glow(FLAME.x + 1, FLAME.y + 3, 95, hex('#ffb357'), 0.34 * night);
   b.glow(470, 250, 230, hex('#ffc070'), 0.2 * night);
   if (christmas) b.glow(372, 178, 40, hex('#ffcf80'), 0.18 * night);
-  return b.canvas();
+  return b;
 }
 
 // Curtain fabrics. Each maps a point on the unfolded fabric (u across, y down)
@@ -467,54 +467,110 @@ function makeParticles(s) {
 }
 
 export function createScene(canvas) {
-  const ctx = canvas.getContext('2d');
-  let s, L, layers, info, parts, last = 0, prev = 0, frame = 0;
+  const ctx = canvas.getContext('2d');   // GPU canvas: a software one (willReadFrequently) measured worse on the TV
+  let s, L, info, parts, prev = 0, frame = 0;
   const r = rng(99);
+
+  // Each frame starts from a still picture (outside, then glass, then room)
+  // and changes only the pixels that move, in one pixel buffer that goes to
+  // the canvas with a single putImageData. (Drawing them one fillRect at a
+  // time cost the TV's small ARM cores about a quarter of their time.)
+  const img = new ImageData(W, H), F = img.data;   // the frame
+  let OUT, OV, STILL;                                // outside; glass+room overlay; the still frame
+  const U = new Float32Array(W * H * 4);             // outside + movers, for pixels behind the glass
+  const touched = new Uint8Array(W * H), dirty = [];
 
   function set(state) {
     s = state; L = light(s); info = {};
-    layers = { out: drawOutside(s, L, info), glass: drawGlass(s, L), room: drawRoom(s, L, info) };
+    const out = drawOutside(s, L, info), glass = drawGlass(s, L), room = drawRoom(s, L, info);
+    OUT = out.d;
+    const ov = new Buf(); ov.d.set(glass.d);
+    overInto(ov.d, room.d);
+    OV = ov.d;
+    const still = new Buf(); still.d.set(OUT);
+    overInto(still.d, OV);
+    STILL = still.d;
     parts = makeParticles(s);
   }
 
-  function px(x, y, c, a = 1) { ctx.fillStyle = rgba(c, a); ctx.fillRect(x | 0, y | 0, 1, 1); }
+  // "over" for whole buffers: src drawn on top of dst (both straight alpha).
+  function overInto(dst, src) {
+    for (let i = 0; i < dst.length; i += 4) {
+      const a = src[i + 3] / 255; if (!a) continue;
+      if (a === 1) { dst[i] = src[i]; dst[i + 1] = src[i + 1]; dst[i + 2] = src[i + 2]; dst[i + 3] = 255; continue; }
+      const da = dst[i + 3] / 255, oa = a + da * (1 - a);
+      for (let k = 0; k < 3; k++) dst[i + k] = (src[i + k] * a + dst[i + k] * da * (1 - a)) / oa;
+      dst[i + 3] = oa * 255;
+    }
+  }
+  function blend(d, i, c, a) {
+    const da = d[i + 3] / 255, oa = a + da * (1 - a);
+    for (let k = 0; k < 3; k++) d[i + k] = (c[k] * a + d[i + k] * da * (1 - a)) / oa;
+    d[i + 3] = oa * 255;
+  }
+  // A pixel behind the glass (stars, house lights, snow, rain).
+  function back(x, y, c, a = 1) {
+    x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return;
+    const p = y * W + x, i = p * 4;
+    if (!touched[p]) { touched[p] = 1; dirty.push(p); for (let k = 0; k < 4; k++) U[i + k] = OUT[i + k]; }
+    blend(U, i, c, a);
+  }
+  // A pixel in front of everything (bulbs, candle, steam).
+  function px(x, y, c, a = 1) {
+    x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return;
+    blend(F, (y * W + x) * 4, c, a);
+  }
+  // Put the glass and room back over the pixels that moved behind them.
+  function settle() {
+    for (const p of dirty) {
+      const i = p * 4, a = OV[i + 3] / 255;
+      for (let k = 0; k < 4; k++) F[i + k] = U[i + k];
+      if (a) blend(F, i, [OV[i], OV[i + 1], OV[i + 2]], a);
+      touched[p] = 0;
+    }
+    dirty.length = 0;
+  }
+
+  const WARM = hex('#ffe6b0'), GLOW = hex('#ffc860'), STEAM = [245, 240, 235], STAR = [235, 235, 255], WIRE = [40, 50, 40];
+  const F_ROWS = [
+    ['.y.', '.y.', 'yyy', 'ywy', 'ywy', '.o.'], ['..y', '.y.', 'yyy', 'ywy', 'ywy', '.o.'],
+    ['y..', '.y.', 'yyy', 'ywy', 'oyo', '.o.'], ['...', '.y.', 'yyy', 'ywy', 'ywy', '.o.']];
+  const FCOL = { y: hex('#ffd24a'), w: hex('#fff8e0'), o: hex('#ff8a2a') };
 
   function draw(t, dt) {
     frame++;
-    ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(layers.out, 0, 0);
-    for (const st of info.stars) px(st.x, st.y, [235, 235, 255], st.a * (0.6 + 0.4 * Math.sin(t * 0.002 + st.p)));
+    F.set(STILL);
+    for (const st of info.stars) back(st.x, st.y, STAR, st.a * (0.6 + 0.4 * Math.sin(t * 0.002 + st.p)));
     for (const l of info.roofLights) {
       const on = (Math.floor(t / 700) + l.i) % 3 !== 0;
-      px(l.x, l.y, BULBS[l.i % BULBS.length], on ? 1 : 0.25);
+      back(l.x, l.y, BULBS[l.i % BULBS.length], on ? 1 : 0.25);
     }
 
-    const flake = mix(info.snow, [255, 255, 255], 0.5), farFlake = mix(info.snow, info.sky, 0.3), warm = hex('#ffe6b0');
+    const flake = mix(info.snow, [255, 255, 255], 0.5), farFlake = mix(info.snow, info.sky, 0.3);
     const rainCol = mix(hex('#7f8db0'), hex('#c4d0e0'), L.day);
     for (const p of parts) {
       p.y += p.v * dt;
       if (p.rain) {
         p.x += s.wind * 40 * dt;
-        for (let k = 0; k < 4; k++) px(p.x - s.wind * k * 0.4, p.y - k, rainCol, 0.55);
+        for (let k = 0; k < 4; k++) back(p.x - s.wind * k * 0.4, p.y - k, rainCol, 0.55);
       } else {
         p.x += s.wind * p.v * 0.8 * dt + Math.sin(t * 0.0015 + p.ph) * 0.15;
         const inLamp = info.lampOn && p.y > LAMP.y + 3 && Math.abs(p.x - LAMP.x) < (p.y - LAMP.y - 3) * 0.5;
-        const c = inLamp ? warm : p.near ? flake : farFlake;
-        px(p.x, p.y, c, p.near ? 1 : 0.8);
-        if (p.big) { px(p.x + 1, p.y, c); px(p.x, p.y + 1, c); px(p.x + 1, p.y + 1, c, 0.7); }
+        const c = inLamp ? WARM : p.near ? flake : farFlake;
+        back(p.x, p.y, c, p.near ? 1 : 0.8);
+        if (p.big) { back(p.x + 1, p.y, c); back(p.x, p.y + 1, c); back(p.x + 1, p.y + 1, c, 0.7); }
       }
       if (p.y > 197) { p.y = -3; p.x = r() * W; }
       if (p.x < -4) p.x += W + 8; else if (p.x > W + 4) p.x -= W + 8;
     }
-
-    ctx.drawImage(layers.glass, 0, 0);
-    ctx.drawImage(layers.room, 0, 0);
+    settle();
 
     for (let i = 0; i < info.bulbs.length; i++) {
       const bl = info.bulbs[i], c = BULBS[bl.c];
       const on = Math.sin(t * 0.0019 * (1 + (i % 3) * 0.35) + i * 1.7) > -0.55;
-      px(bl.x, bl.y, [40, 50, 40]);
-      ctx.fillStyle = rgba(on ? c : mix(c, [20, 20, 30], 0.6)); ctx.fillRect(bl.x, bl.y + 1, 2, 3);
+      px(bl.x, bl.y, WIRE);
+      const body = on ? c : mix(c, [20, 20, 30], 0.6);
+      for (let j = 1; j <= 3; j++) { px(bl.x, bl.y + j, body); px(bl.x + 1, bl.y + j, body); }
       if (on) {
         for (const [dx, dy] of [[-1, 2], [2, 2], [0, 4], [1, 4], [0, 0], [1, 0]]) px(bl.x + dx, bl.y + dy, c, 0.35);
         for (const [dx, dy] of [[-2, 2], [3, 2], [0, 5], [1, 5]]) px(bl.x + dx, bl.y + dy, c, 0.15);
@@ -526,32 +582,29 @@ export function createScene(canvas) {
     }
 
     // candle flame
-    const F = [
-      ['.y.', '.y.', 'yyy', 'ywy', 'ywy', '.o.'], ['..y', '.y.', 'yyy', 'ywy', 'ywy', '.o.'],
-      ['y..', '.y.', 'yyy', 'ywy', 'oyo', '.o.'], ['...', '.y.', 'yyy', 'ywy', 'ywy', '.o.']];
-    const fcol = { y: hex('#ffd24a'), w: hex('#fff8e0'), o: hex('#ff8a2a') };
-    const fr = F[Math.floor(hash(Math.floor(t / 110), 7) * 4)];
-    fr.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') px(FLAME.x - 1 + i, FLAME.y + j, fcol[ch]); }));
+    const fr = F_ROWS[Math.floor(hash(Math.floor(t / 110), 7) * 4)];
+    fr.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') px(FLAME.x - 1 + i, FLAME.y + j, FCOL[ch]); }));
     const fl = 0.18 + 0.06 * Math.sin(t * 0.013);
     for (let dy = -4; dy <= 8; dy++) for (let dx = -5; dx <= 5; dx++) {
-      const d = Math.hypot(dx, dy - 2); if (d > 2.5 && d < 6 && dith(FLAME.x + dx, FLAME.y + dy) < 0.5) px(FLAME.x + dx, FLAME.y + dy, hex('#ffc860'), fl);
+      const d = Math.hypot(dx, dy - 2); if (d > 2.5 && d < 6 && dith(FLAME.x + dx, FLAME.y + dy) < 0.5) px(FLAME.x + dx, FLAME.y + dy, GLOW, fl);
     }
 
     // steam from the cocoa
     for (let k = 0; k < 2; k++) for (let i = 0; i < 14; i++) {
       if ((i + (frame >> 1) + k) % 4 === 0) continue;
       const y = 184 - i * 1.4, x = 92 + k * 4 + Math.round(Math.sin(i * 0.5 - t * 0.003 + k * 2) * 1.5);
-      px(x, y, [245, 240, 235], 0.32 * (1 - i / 14));
+      px(x, y, STEAM, 0.32 * (1 - i / 14));
     }
+    ctx.putImageData(img, 0, 0);
   }
 
-  function tick(now) {
-    if (now - last >= 1000 / 12) {
-      const dt = prev ? Math.min(0.2, (now - prev) / 1000) : 0;
-      prev = now; last = now; draw(now, dt);
-    }
-    requestAnimationFrame(tick);
+  // A plain 12 fps timer, not requestAnimationFrame: rAF wakes the page at the
+  // screen's 60 Hz just to check the clock, which costs the TV real CPU.
+  function tick() {
+    const now = performance.now(), dt = prev ? Math.min(0.2, (now - prev) / 1000) : 0;
+    prev = now; draw(now, dt);
+    setTimeout(tick, Math.max(0, 1000 / 12 - (performance.now() - now)));
   }
 
-  return { set, start() { requestAnimationFrame(tick); } };
+  return { set, start() { tick(); } };
 }
