@@ -62,7 +62,13 @@ Changes Acacia asked for, all built in mockup 2:
 - **No radiator, baseboard or floor**: they didn't add to the design.
 - With that, Acacia called the visual design phase done. The final design is the mockup at `https://hub.example.ts.net/mockups/tv-home/` with its defaults: clay walls, gingham curtains, hung-frame apps, white glass panels grouped around the window's center (today and in town on top, clock and weather below), Daughter's screen with posters on a string, the More note, and idle = the panels clear off the glass.
 
+### Build phase (2026-12-17)
+
+- **No Gradle.** The launcher app is plain Java, built by a short `build.sh` that runs the SDK tools directly (`aapt2` → `javac` → `d8` → `apksigner`). This replaces "Kotlin + Gradle" from the first build plan; Acacia: simpler for everyone.
+- Missing system tools get installed with pacman (Acacia runs it) rather than worked around.
+
 ## Conventions (Claude)
 
 - Every command that changes the TV is logged in `ADB-LOG.md` with its undo, so nothing needs a factory reset to back out.
 - `adb` is Google's platform-tools, unpacked in `~/.local/opt/platform-tools` and linked as `~/.local/bin/adb`. No root needed.
+- Toolchain: JDK 17 from pacman (`jdk17-openjdk`). Android SDK in `~/.local/opt/android-sdk` (`platforms;android-34` to match the TV, `build-tools;35.0.1`, the newest non-RC version that's certain to work on JDK 17), managed by its own `sdkmanager`.

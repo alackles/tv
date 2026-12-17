@@ -19,9 +19,9 @@ Start with `DECISIONS.md` (Acacia's choices, the design), then `DEVICE.md` (what
 
 **Acacia gave the go-ahead for steps 1–4 on 2026-12-17.** Start there in a fresh session. Stop before step 5 (making it Home) and check with her: that's the first change the household would see.
 
-1. Toolchain on church: JDK, Android command-line tools, Gradle, all under `~/.local/opt`.
+1. ~~Toolchain~~ **Done 2026-12-17.** JDK 17 from pacman; SDK at `~/.local/opt/android-sdk` (platform 34, build-tools 35.0.1). No Gradle (Acacia's call): plain Java + `build.sh`.
 2. Copy the page into `home-screen/web/`, without the mockup controls. Apps and Daughter's rotation go in an editable config file, the way `remote/layout.yaml` works.
-3. A thin Kotlin launcher app: one full-screen WebView plus a small JS bridge (launch a package, launch an intent/deep link, open Settings). It's a HOME and LEANBACK_LAUNCHER activity. The page is pushed over ADB into the app's storage, so church serves nothing on the LAN. A deploy script builds, installs and pushes.
+3. A thin Java launcher app (built by `build.sh`, no Gradle): one full-screen WebView plus a small JS bridge (launch a package, launch an intent/deep link, open Settings). It's a HOME and LEANBACK_LAUNCHER activity. The page is pushed over ADB into the app's storage, so church serves nothing on the LAN. A deploy script builds, installs and pushes.
 4. Install it **without** making it Home; start it with `am start`. Measure memory and start time against launcherx (~150 MB). Log the install in ADB-LOG.md.
 5. Then, with her OK: make it Home with `cmd role add-role-holder android.app.role.HOME <pkg>` (undo: give the role back to `com.google.android.apps.tv.launcherx`). Test the Home button from both phone remotes, casting, Settings, and waking the TV.
 6. Later: town data pushed by a church timer; Daughter deep links (HBO Max for the Ghibli films, Plex for Blue's Clues and Mister Rogers; Plex artwork for the posters); a DreamService screensaver; more holidays; `cal` in the today panel; telemetry.
