@@ -43,6 +43,14 @@ Changes Acacia asked for, all built in mockup 2:
 - The apps and the Daughter screen should feel more **physically part of the room**. Claude's take: apps as wooden-framed pictures hung on nails (the plain tiles stay as a toggle), Daughter's greeting written in frost, and the poster string tied to hooks on the window frame. Awaiting her reaction.
 - Wall color: open. Mockup 2 has sage, cream, blue, clay and plum to compare; Claude leans sage.
 
+### Mockup 2 feedback (2026-12-17)
+
+- **Wall: clay.**
+- **Apps: hung frames** ("super cute").
+- The frost patches looked busy. Wanted: somewhere between mockup 1's paper panels and the frost. **Plain white, slightly see-through panels with clearly defined edges**, still clearly panels but more part of the window. They still clear away for the screensaver.
+- **Layout flipped:** the calendar ("today") and "in town" go in the smaller top panes; the clock goes bottom left and the weather bottom right. The four are **grouped around the point where the panes meet**, not anchored to each pane's outer top corner, where they ran into the window.
+- Acacia wants the visual design settled first, before code; she finds it the harder part.
+
 ## Conventions (Claude)
 
 - Every command that changes the TV is logged in `ADB-LOG.md` with its undo, so nothing needs a factory reset to back out.
