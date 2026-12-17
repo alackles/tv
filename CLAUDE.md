@@ -6,7 +6,7 @@ Each project is a subfolder. Ideas waiting in `~/apps/TODO.md` for this repo: ca
 
 | Dir | What | State |
 | --- | --- | --- |
-| `remote/` | Phone remote, a pinnable web app at `https://remote.example.ts.net` | v1 built 2026-12-17; waiting on hosting + pairing (see `remote/docs/HANDOFF.md`) |
+| `remote/` | Phone remote, a pinnable web app at `https://remote.example.ts.net` | v1 live and paired 2026-12-17; in use, tuning from real use (see `remote/docs/HANDOFF.md`) |
 
 ## How Acacia wants to work on this
 

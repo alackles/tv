@@ -13,6 +13,7 @@ Who decided what, and why. Acacia's choices are marked as hers; the rest are con
 - No caption features: captions are always on.
 - Tailnet-only is fine. A babysitter can use a tailnet iPad if it ever matters.
 - Free rein to build this project without stopping after each step.
+- Skip back/forward: each app's own skip length is fine (2026-12-17). No need to force 15 s; per-app overrides only if an app's key does something unhelpful (e.g. enters a scrub mode).
 
 ## Conventions (Claude)
 
