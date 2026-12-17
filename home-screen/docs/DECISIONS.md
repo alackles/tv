@@ -51,6 +51,11 @@ Changes Acacia asked for, all built in mockup 2:
 - **Layout flipped:** the calendar ("today") and "in town" go in the smaller top panes; the clock goes bottom left and the weather bottom right. The four are **grouped around the point where the panes meet**, not anchored to each pane's outer top corner, where they ran into the window.
 - Acacia wants the visual design settled first, before code; she finds it the harder part.
 
+### Mockup 3 feedback (2026-12-17)
+
+- Both love it. Katie misses patterned curtains: Claude added five patterns to compare (gingham, ticking stripe, sprig calico, sage plaid, mustard check), alongside plain linen. Awaiting their pick.
+- The cloudy-weather icon got an outlined cloud (Claude's fix, with Acacia's OK).
+
 ## Conventions (Claude)
 
 - Every command that changes the TV is logged in `ADB-LOG.md` with its undo, so nothing needs a factory reset to back out.
