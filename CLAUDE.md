@@ -11,7 +11,7 @@ Each project is a subfolder. Ideas waiting in `~/apps/TODO.md` for this repo: ca
 
 ## How Acacia wants to work on this
 
-- Acacia gave free rein on this project (2026-12-17): build as much as makes sense, and pause only for questions, things she could make easier, or input. That replaces the usual one-step-per-turn rule **for this repo**.
+- Acacia gave free rein on this project (2026-12-17): build as much as makes sense, and pause only for questions, things she could make easier, or input. That replaces the usual one-step-per-turn rule **for `remote/` only**. `home-screen/` is step by step (see its DECISIONS.md).
 - She'll come in and ask "can the remote do X?" Claude is the main coding audience. Most button changes are edits to `remote/layout.yaml`, which the server rereads live.
 - Acacia and Katie both use it: Acacia on Android, Katie on iPhone. Buttons, not trackpads (their stated preference).
 - Captions are always on in the household, so caption toggling is never needed.
