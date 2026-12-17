@@ -72,3 +72,7 @@ Changes Acacia asked for, all built in mockup 2:
 - Every command that changes the TV is logged in `ADB-LOG.md` with its undo, so nothing needs a factory reset to back out.
 - `adb` is Google's platform-tools, unpacked in `~/.local/opt/platform-tools` and linked as `~/.local/bin/adb`. No root needed.
 - Toolchain: JDK 17 from pacman (`jdk17-openjdk`). Android SDK in `~/.local/opt/android-sdk` (`platforms;android-34` to match the TV, `build-tools;35.0.1`, the newest non-RC version that's certain to work on JDK 17), managed by its own `sdkmanager`.
+- App identity: package `com.alackles.windowsill`, label "Windowsill" (the design's name for the scene).
+- The HOME intent filter is on a disabled `activity-alias`, enabled only in step 5: installing the app can't change what the Home button does.
+- The page is served from the app's external files dir under `https://appassets.androidplatform.net/` (intercepted, never hits the network): WebView blocks ES modules and `fetch()` on `file://`, and pushing over ADB means page edits need no reinstall.
+- Package visibility via `<queries>` for MAIN intents rather than `QUERY_ALL_PACKAGES`: it's all the launcher needs.
