@@ -17,3 +17,4 @@ Every command that **changes** the TV, newest last, each with how to undo it. Re
 | 2026-12-17 | `uninstall com.foxsports.android` | Unused (MLB postseason only) | Same |
 | 2026-12-17 | `uninstall com.fubo.firetv.screen` | Unused (MLB postseason only) | Same |
 | 2026-12-17 | `uninstall com.crackle.androidtv` | Unused | Same |
+| 2026-12-17 | `uninstall com.tubitv` | Unused; it was archived (icon only) | Reinstall from Play Store |

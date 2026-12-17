@@ -12,6 +12,15 @@ Who decided what, and why. Acacia's choices are marked as hers; the rest are con
 - Settings should stay reachable from the TV's home screen. The only remotes are phone apps, so the kid can't wander in anyway.
 - Removed unused apps and the text-to-speech voices to free storage: Sling, YouTube TV, Netflix, Fox One, Twitch, Instagram, Paramount+, ESPN, Apple TV, Fox Sports, Fubo, Crackle. The sports services were only for the MLB postseason, and reinstalling and signing in again later is fine. Kept: MLB, Disney+, Crunchyroll, Prime Video, Dropout, discovery+, Hulu, PBS Kids, Kanopy, Peacock, plus Plex, HBO Max, YouTube, Spotify. (Storage went from 404 MB free to 1.5 GB.)
 - Mockups are viewed on her computer, at `https://hub.example.ts.net/mockups/`: a folder in the hub's `www/` with an index page. Any project can use it, and Claude may add to it whenever useful.
+- Tubi removed too (2026-12-17).
+
+### First-pass design (2026-12-17)
+
+- Main row: the four regulars, **Plex, HBO Max, YouTube, Spotify**. Every other app goes under a **More** tile showing tiny app icons, which opens those apps as their own screen, like an app folder on a phone.
+- Also on the page: **clock and date**, **weather**, **today on the family calendar** (blank until `cal` exists), and **one item from `town`**.
+- **No "recently playing."**
+- **Daughter selector**, not built in the first pass but designed in from the start: a button that opens a screen with Daughter's current rotation, as pictures in one row along the bottom so she can point at one. Each has the name she uses in big text. Acacia edits the rotation by asking Claude. Current rotation: Kiki's Delivery Service (KIKI), Spirited Away (CHIHIRO), Howl's Moving Castle (HOWL), My Neighbor Totoro (TOTORO). Sometimes also Blue's Clues (BLUE'S CLUES) and Mister Rogers' Neighborhood (ROGERS): all six if six fit comfortably.
+- Katie is gathering visual design references.
 
 ## Conventions (Claude)
 
