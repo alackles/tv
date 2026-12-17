@@ -87,6 +87,8 @@ body { font-family: Jersey, monospace; color: var(--ink); font-variant-ligatures
 .signtext { position: relative; font-size: 15px; color: var(--paper); letter-spacing: .5px;
   text-shadow: 1px 0 var(--ink), -1px 0 var(--ink), 0 1px var(--ink), 0 -1px var(--ink); }
 .tile.gear { width: 18px; height: 18px; margin: 9px 0 0 8px; }
+.tile.towel { width: 14px; height: 20px; margin: 5px 0 0 2px; }
+#dock .tile.towel .face, #dock.frames .tile.towel .face { border: 0; clip-path: none; box-shadow: none; background: none; }
 
 #grid { display: grid; grid-template-columns: repeat(5, 48px); gap: 6px; justify-content: center; }
 #grid .tile .word { font-size: 15px; }

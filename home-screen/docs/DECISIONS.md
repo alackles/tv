@@ -66,6 +66,8 @@ Changes Acacia asked for, all built in mockup 2:
 
 - **No Gradle.** The launcher app is plain Java, built by a short `build.sh` that runs the SDK tools directly (`aapt2` → `javac` → `d8` → `apksigner`). This replaces "Kotlin + Gradle" from the first build plan; Acacia: simpler for everyone.
 - Missing system tools get installed with pacman (Acacia runs it) rather than worked around.
+- CPU pass on the scene before making it Home: approved (Acacia).
+- **Clearing the glass on demand** (Acacia's idea: idle without the swinging frame, TV still on, e.g. between tasks). Her pick of Claude's options: **both** a **sage gingham dish towel** hung at the end of the dock row ("wipe the window") and **Back on the home view**. The 5-minute idle timer stays.
 
 ## Conventions (Claude)
 

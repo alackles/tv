@@ -54,6 +54,23 @@ function gearIcon(cv) {
     if (r > 1.6 && (r <= 3.4 || (r <= 5.2 && Math.cos(8 * a) > 0.35))) c.fillRect(x, y, 1, 1);
   }
 }
+// The dish towel at the end of the row: select it to wipe the glass clear (idle).
+// Sage gingham like the curtains, in a finer check; tinted by the room's light.
+const towels = [];
+function drawTowel(cv, L) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const col = h => roomColor(h, L);
+  const [dark, mid, light, edge] = ['#8fa688', '#c9d3c0', '#f0ebe0', '#6f8569'].map(col);
+  c.clearRect(0, 0, W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (y === H - 1 && x % 2) continue;                           // fringe
+    const a = (x >> 1) & 1, b = ((y - 3) >> 1) & 1;
+    let f = y < 3 ? light : a && b ? dark : a || b ? mid : light;  // folded top band, then gingham
+    if (y === H - 4 || y === H - 3) f = dark;                      // woven stripe near the hem
+    if (x === 0 || x === W - 1 || y === 2) f = edge;               // edges and the fold line
+    c.fillStyle = f; c.fillRect(x, y, 1, 1);
+  }
+}
 function logSign(cv) {
   const c = cv.getContext('2d'), W = 76, H = 30;
   const p = (x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); };
@@ -101,6 +118,7 @@ const DOCK = [
   ...CFG.dock,
   { id: 'more', label: 'more', bg: '#5e4b66', fg: '#f7efdf', icon: 'more' },
   { id: 'settings', kind: 'gear', label: 'Settings' },
+  { id: 'towel', kind: 'towel', label: 'clear the glass' },
 ];
 const MORE = CFG.more;
 
@@ -112,6 +130,9 @@ function tileEl(t) {
   if (t.kind === 'sign') {
     const cv = Object.assign(document.createElement('canvas'), { width: 76, height: 30, className: 'log' }); logSign(cv);
     face.append(cv); face.insertAdjacentHTML('beforeend', '<span class="signtext">★ DAUGHTER</span>');
+  } else if (t.kind === 'towel') {
+    const cv = Object.assign(document.createElement('canvas'), { width: 14, height: 20 });
+    cv.style.width = '14px'; cv.style.height = '20px'; towels.push(cv); face.append(cv);
   } else if (t.kind === 'gear') {
     face.style.background = 'var(--paper)';
     const cv = Object.assign(document.createElement('canvas'), { width: 11, height: 11 });
@@ -132,7 +153,7 @@ function tileEl(t) {
     } else if (t.word) face.insertAdjacentHTML('beforeend', `<span class="word">${t.word}</span>`);
     face.insertAdjacentHTML('beforeend', `<span class="lbl">${t.label}</span>`);
   }
-  const w = t.kind === 'sign' ? 76 : t.kind === 'gear' ? 18 : 48;
+  const w = t.kind === 'sign' ? 76 : t.kind === 'gear' ? 18 : t.kind === 'towel' ? 14 : 48;
   const hg = Object.assign(document.createElement('canvas'), { width: w, height: 10, className: 'hanger' });
   hg.style.width = w + 'px'; el.prepend(hg); hangers.push(hg);
   return el;
@@ -222,6 +243,7 @@ function open(item) {
 function activate(item) {
   if (item.id === 'daughter') return setView('daughter');
   if (item.id === 'more') return setView('more');
+  if (item.id === 'towel') return setView('idle');
   if (item.id === 'settings') return TV ? TV.settings() : toast('would open Settings');
   open(item);
 }
@@ -250,7 +272,7 @@ addEventListener('keydown', e => {
   if (move !== undefined) {
     const j = idx[view] + move; if (j >= 0 && j < n) idx[view] = j; focus(); e.preventDefault();
   } else if (e.key === 'Enter' || e.key === ' ') { activate(l[idx[view]].item); e.preventDefault(); }
-  else if (e.key === 'Escape' || e.key === 'Backspace') { setView('home'); e.preventDefault(); }
+  else if (e.key === 'Escape' || e.key === 'Backspace') { setView(view === 'home' ? 'idle' : 'home'); e.preventDefault(); }
 });
 stage.addEventListener('click', () => { poke(); if (view === 'idle') setView('home'); });
 
@@ -258,7 +280,7 @@ stage.addEventListener('click', () => { poke(); if (view === 'idle') setView('ho
 setInterval(() => { if (view !== 'idle') stage.classList.toggle('beat'); }, 600);
 
 // Called by the Android side: Back goes to the home view, Home resets it, resume refreshes.
-window.tvBack = () => { poke(); setView('home'); };
+window.tvBack = () => { poke(); setView(view === 'home' ? 'idle' : 'home'); };   // Back on home clears the glass
 window.tvHome = () => { poke(); idx.home = 1; setView('home'); focus(); };
 window.tvResume = () => { poke(); tickClock(true); if (Date.now() - lastWeather > 10 * 60e3) fetchWeather(); };
 
@@ -290,7 +312,7 @@ function apply() {
   const root = document.documentElement.style;
   root.setProperty('--frame', roomColor('#8a5a3a', L)); root.setProperty('--frame-hi', roomColor('#a87550', L));
   root.setProperty('--frame-lo', roomColor('#6b4429', L));
-  drawHangers(L); drawLine(L);
+  drawHangers(L); drawLine(L); towels.forEach(cv => drawTowel(cv, L));
   $('#dock').className = S.dock;
   updatePanels();
 }
@@ -339,7 +361,7 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 
-// URL parameters, for previews and screenshots on church: ?view=daughter&hour=12&weather=clear&temp=70&holiday=none&shot=1
+// URL parameters, for previews and screenshots on church: ?view=daughter&hour=12&weather=clear&temp=70&holiday=none&focus=7&shot=1
 // Any of hour/weather/temp freezes the scene instead of following the real clock and sky.
 const q = new URLSearchParams(location.search);
 if (q.has('hour')) { S.hour = +q.get('hour'); S.live = false; }
@@ -347,6 +369,7 @@ if (q.has('weather')) { S.weather = S.desc = q.get('weather'); S.live = false; }
 if (q.has('temp')) { S.tempF = +q.get('temp'); S.live = false; if (!S.desc) S.desc = S.weather; }
 if (q.has('holiday')) S.holiday = q.get('holiday');
 if (q.has('shot')) document.body.classList.add('notrans');
+if (q.has('focus')) idx.home = +q.get('focus');
 document.fonts.load('10px Jersey').finally(() => {
   apply(); const v = q.get('view') || 'home'; frost.jump(v); view = v; stage.dataset.view = v; focus();
   scene.start(); poke();
