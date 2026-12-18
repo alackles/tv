@@ -8,7 +8,7 @@ import { W, H } from './scene.js';
 // Where the frost goes in each view: [x0, y0, x1, y1] inside a pane.
 export const PATCHES = {
   // grouped around the point where the panes meet (240, 98)
-  home: [[79, 50, 230, 91], [250, 50, 401, 91], [79, 105, 230, 166], [250, 105, 401, 166]],
+  home: [[79, 40, 230, 91], [250, 40, 401, 91], [79, 105, 230, 166], [250, 105, 401, 166]],
   daughter: [[69, 36, 230, 91], [250, 36, 411, 91]],
   more: [], idle: [],
 };

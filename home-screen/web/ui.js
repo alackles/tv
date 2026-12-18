@@ -351,7 +351,7 @@ async function loadTown() {
   catch (err) { return; }
   const ev = pick.event;
   $('#town-title').textContent = ev ? ev.title : '';
-  $('#town-line').textContent = ev ? [ev.when, ev.venue].filter(Boolean).join(' · ') : 'nothing coming up';
+  $('#town-line').textContent = ev ? [ev.when, ev.venue].filter(Boolean).join(' · ') : 'not much.';
 }
 function apply() {
   const st = sceneState(), L = light(st);

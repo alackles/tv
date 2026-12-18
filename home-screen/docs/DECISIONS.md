@@ -70,6 +70,7 @@ Changes Acacia asked for, all built in mockup 2:
 - **Clearing the glass on demand** (Acacia's idea: idle without the swinging frame, TV still on, e.g. between tasks). Her pick of Claude's options: **both** a **sage gingham dish towel** hung at the end of the dock row ("wipe the window") and **Back on the home view**. The 5-minute idle timer stays.
 - **In town panel** (Acacia, 2026-12-17): one event a day from `town`, starting two to four weeks out, picked at random from picks and maybes weighted by score; no standing series ("that's for the calendar, which would be on the home screen beside it"); repeats across days are fine ("like a town bulletin"). The title, then one small line, "Mon Jan 11 · Valentine Public Library", was fine with her. With nothing in the window she suggested "something like 'nothing coming up in town'"; Claude used "nothing coming up", since it sits under the "in town" label. No file leaves the placeholder. The full rules live in town's DECISIONS.md.
 - Long titles wrap to two lines and end in "…" (Claude); the pane is exactly full at that size.
+- **Panel tweaks** (Acacia, after seeing it live): both top panes taller, starting "about halfway down the moon" (row 40, was 50; the moon sits at row 40), for breathing room. The label becomes "coming up in town..." "so that it is clear it's not _today_". With nothing in the window, the message is "not much." (replacing Claude's "nothing coming up").
 
 ## Conventions (Claude)
 
