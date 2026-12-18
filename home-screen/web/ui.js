@@ -338,6 +338,21 @@ async function loadTape() {
   if (items.length) tape = createTape(cv, items);
   tape.light(tapeLight); tape.run(view === 'idle');
 }
+// ---------- in town: one event a day from alackles/town ----------
+// town picks it at about 2 AM (out/tv.json) and pushes it here as town.json; reread once a
+// minute. No file, or one that won't read, leaves the placeholder; event null says so.
+// Event text comes from the web, so it only ever goes in as textContent.
+let townRead = 0;
+async function loadTown() {
+  if (Date.now() - townRead < 60e3) return;
+  townRead = Date.now();
+  let pick;
+  try { pick = await (await fetch(CFG.town?.file || 'town.json', { cache: 'no-store' })).json(); }
+  catch (err) { return; }
+  const ev = pick.event;
+  $('#town-title').textContent = ev ? ev.title : '';
+  $('#town-line').textContent = ev ? [ev.when, ev.venue].filter(Boolean).join(' · ') : 'nothing coming up';
+}
 function apply() {
   const st = sceneState(), L = light(st);
   scene.set(st); frost.light(L.day);
@@ -379,6 +394,7 @@ async function fetchWeather() {
 }
 function tickClock(force) {
   loadTape();   // a new day means a new tape
+  loadTown();
   if (!S.live) return;
   const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
   const big = force || Math.abs(h - S.hour) > 0.1; S.hour = h;
@@ -405,7 +421,7 @@ if (q.has('holiday')) S.holiday = q.get('holiday');
 if (q.has('shot')) document.body.classList.add('notrans');
 if (q.has('focus')) idx.home = +q.get('focus');
 document.fonts.load('10px Jersey').finally(() => {
-  apply(); const v = q.get('view') || 'home'; frost.jump(v); view = v; stage.dataset.view = v; focus(); loadTape();
+  apply(); const v = q.get('view') || 'home'; frost.jump(v); view = v; stage.dataset.view = v; focus(); loadTape(); loadTown();
   scene.start(); poke();
   if (S.live) fetchWeather();
 });

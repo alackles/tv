@@ -34,7 +34,11 @@ body { font-family: Jersey, monospace; color: var(--ink); font-variant-ligatures
 #wxicon { width: 22px; height: 22px; image-rendering: pixelated; }
 .temp { font-size: 22px; line-height: 17px; text-align: left; }
 #wxdesc { text-align: left; }
-.town-title { font-size: 10px; line-height: 11px; margin-bottom: 1px; }
+/* Up to two lines of title; a longer one ends in "…". 9 + 2 + 20 + 1 + 9 fills the 41px pane. */
+.town-title { font-size: 10px; line-height: 10px; margin-bottom: 1px; max-width: 143px;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.town-title:empty { display: none; }
+#town-line { max-width: 143px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .etch.hi { font-size: 26px; line-height: 24px; }
 .etch.ask { font-size: 15px; line-height: 15px; }
 
