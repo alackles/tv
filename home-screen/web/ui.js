@@ -312,19 +312,30 @@ const frost = createFrost($('#frost'));
 // ---------- New York Timeless: ticker tape on the screensaver (alackles/nytl) ----------
 // nytl.json holds headlines by date ("12-26": [...]). config.json's nytl.date pins one date
 // (a demo); without it the tape follows today, and checks for a new day with the clock.
+// nytl pushes a fresh nytl.json at 5 AM and 1 PM (today's news), so the file is reread once a
+// minute and the tape starts over only when today's headlines actually changed.
 const NOTAPE = { run() {}, light() {}, frame() {} };
-let tape = NOTAPE, tapeKey = '', tapeLight = 'rgb(255,255,255)';
+let tape = NOTAPE, tapeKey = '', tapeText = '', tapeRead = 0, tapeLight = 'rgb(255,255,255)';
 scene.onFrame(() => tape.frame());   // the tape moves on the scene's own frames
 const mmdd = d => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 async function loadTape() {
   const key = new URLSearchParams(location.search).get('date') || CFG.nytl?.date || mmdd(new Date());
-  if (key === tapeKey) return;
-  tapeKey = key; tape.run(false); tape = NOTAPE;
-  const cv = $('#tape'); cv.width = cv.width;   // clear yesterday's tape
+  const newDay = key !== tapeKey;
+  if (!newDay && Date.now() - tapeRead < 60e3) return;
+  tapeKey = key; tapeRead = Date.now();
+  let items;
   try {
     const news = await (await fetch(CFG.nytl?.file || 'nytl.json', { cache: 'no-store' })).json();
-    if (news[key]?.length) tape = createTape(cv, news[key]);
-  } catch (err) { /* no headlines file yet: the wall stays bare */ }
+    items = news[key] || [];
+  } catch (err) {
+    if (!newDay) return;   // a read that fails mid-day keeps the tape that's running
+    items = [];            // no headlines file yet: the wall stays bare
+  }
+  const text = JSON.stringify(items);
+  if (!newDay && text === tapeText) return;
+  tapeText = text; tape.run(false); tape = NOTAPE;
+  const cv = $('#tape'); cv.width = cv.width;   // clear the old tape
+  if (items.length) tape = createTape(cv, items);
   tape.light(tapeLight); tape.run(view === 'idle');
 }
 function apply() {

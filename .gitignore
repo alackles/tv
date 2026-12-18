@@ -8,3 +8,6 @@ __pycache__/
 
 # Other people's artwork, saved as design references only
 home-screen/references/
+
+# Written by alackles/nytl (scripts/run.py) at 5 AM and 1 PM, not edited here.
+home-screen/web/nytl.json
