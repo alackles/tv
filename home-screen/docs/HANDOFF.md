@@ -45,7 +45,8 @@ Start with `DECISIONS.md` (Acacia's choices, the design), then `DEVICE.md` (what
    - **Tested 2026-12-17** through the real phone-remote path: Home from Settings and from Windowsill, D-pad/OK to the gear → Settings → Home, screensaver start → remote key wakes into Windowsill with timers running.
    - **Not yet tested:** casting from a phone (needs Acacia or Katie), a reboot (does Wireless debugging survive? does the near-boot open work?), and living with it for a while.
 6. **New York Timeless tape: live 2026-12-17** on the screensaver/idle view, **real data since that evening**. `web/tape.js` draws the tape and the ticker machine; `web/nytl.json` holds headlines by `MM-DD`, written and pushed by `~/apps/nytl` at about 5 AM and 1 PM (`nytl.timer`; gitignored here, nytl owns it). The tape follows today and swaps at midnight; the page rereads the file once a minute and restarts the tape when today's headlines change. `config.json`'s `nytl.date` would pin a demo date; `?date=11-17` previews another. A date with no headlines leaves the wall bare. Idle CPU ~52% of a core (was ~47%).
-7. Later: town data pushed by a church timer; Daughter deep links (HBO Max for the Ghibli films, Plex for Blue's Clues and Mister Rogers; Plex artwork for the posters); more holidays; `cal` in the today panel; telemetry.
+7. **Lake and lighthouse: live 2026-12-17** (Katie's request). In `scene.js`: `LAKE`, `LIGHTHOUSE`, `headY()`, `lake()`, `headland()`, and the flash in `draw()` (`info.lighthouse`). The lake has its own random seed (`rng(21)`) so the trees didn't move. The lighthouse has to stay below the window's crossbar (the pane starts at row 100), and its top is at row 104. Open ideas are in DECISIONS.md.
+8. Later: town data pushed by a church timer; Daughter deep links (HBO Max for the Ghibli films, Plex for Blue's Clues and Mister Rogers; Plex artwork for the posters); more holidays; `cal` in the today panel; telemetry.
 
 ## Lessons from the mockup work
 

@@ -181,6 +181,63 @@ function house(b, hs, L, info, snowy, christmas) {
   if (christmas) for (let xx = x - 2, i = 0; xx <= x + w + 1; xx += 2, i++) info.roofLights.push({ x: xx, y: base - h, i });
 }
 
+// The lake in the distance (a Great Lake, with a flat horizon), and the
+// headland with its lighthouse, behind the treeline in the lower left pane.
+const LAKE = { y: 124, depth: 14, x0: 200, x1: 262 };   // horizon row and how far down the water shows; the far hills slope into it from x0 to x1
+const LIGHTHOUSE = { x: 112, y: 119 };           // base of the tower, on top of the headland
+// A lopsided headland: steep on the left, a long point running out into the lake on the right.
+const headY = x => Math.round(LIGHTHOUSE.y + ((x - LIGHTHOUSE.x) / (x < LIGHTHOUSE.x ? 16 : 40)) ** 2 * 9 + Math.sin(x * 0.4) * 0.6);
+
+function lake(b, L, bot, far) {
+  const r = rng(21);   // its own seed, so the trees keep their places
+  const deep = mix(mix(hex('#141c38'), hex('#3f6f96'), L.day), bot, 0.35);
+  const sheen = mix(bot, [255, 255, 255], 0.15 + 0.15 * L.day);
+  for (let y = LAKE.y; y < 196; y++) {   // water, then the near shore under the trees
+    const c = y >= LAKE.y + LAKE.depth ? far : mix(sheen, deep, Math.min(1, (y - LAKE.y) / 6 + dith(0, y) * 0.2));
+    b.hline(0, LAKE.x1, y, c);
+  }
+  b.hline(0, LAKE.x1, LAKE.y, sheen);
+  // little glints on the water
+  for (let i = 0; i < 26; i++) {
+    const y = LAKE.y + 2 + (r() * (LAKE.depth - 3) | 0), x = r() * LAKE.x1 | 0, len = 2 + (r() * 4 | 0);
+    b.hline(x, x + len, y, sheen, 0.5);
+  }
+}
+
+function headland(b, L, info, farBase, bot, snowy) {
+  const land = mix(farBase, bot, 0.3), edge = mix(land, [255, 255, 255], snowy ? 0.25 : 0.1);
+  for (let x = LIGHTHOUSE.x - 40; x <= LIGHTHOUSE.x + 80; x++) {
+    const hy = headY(x); if (hy >= LAKE.y + LAKE.depth) continue;   // its shore is hidden by the trees
+    for (let y = hy; y < 196; y++) b.set(x, y, y === hy ? edge : land);
+  }
+
+  // A white tower with red bands, a gallery, the lantern, and a red cap.
+  const tint = mixf([0.55, 0.55, 0.68], [1, 1, 1], L.day);   // a little paler than the houses at night: its own lamp lights it
+  const C = h => mix(mul(hex(h), tint), bot, 0.2);
+  const white = C('#f2eee4'), shade = C('#c9c2b4'), red = C('#c4473a'), redSh = C('#9a3329'), iron = C('#2c2a30');
+  const x = LIGHTHOUSE.x, base = LIGHTHOUSE.y;
+  info.lighthouse = { x, y: base - 13, lit: L.day < 0.55 };
+  for (let y = base - 10; y <= base; y++) {
+    const half = y > base - 5 ? 2 : 1, band = (y >= base - 8 && y <= base - 7) || (y >= base - 3 && y <= base - 2);
+    for (let dx = -half; dx <= half; dx++) b.set(x + dx, y, band ? (dx === half ? redSh : red) : (dx === half ? shade : white));
+  }
+  b.hline(x - 2, x + 2, base - 11, iron);                          // gallery
+  b.set(x - 1, base - 13, iron); b.set(x + 1, base - 13, iron);    // lantern frame
+  b.set(x - 1, base - 12, iron); b.set(x + 1, base - 12, iron);
+  const glass = info.lighthouse.lit ? hex('#ffe9a0') : C('#9fb3c4');
+  b.set(x, base - 13, glass); b.set(x, base - 12, glass);
+  b.hline(x - 1, x + 1, base - 14, red);                           // cap
+  b.set(x, base - 15, iron);
+  if (snowy) { b.set(x - 1, base - 15, edge); b.set(x + 1, base - 15, edge); }
+  if (info.lighthouse.lit) {   // a soft glow around the lantern
+    const warm = hex('#ffd890'), ly = base - 13;
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -5; dx <= 5; dx++) {
+      const d = Math.hypot(dx, dy * 1.3);
+      if (d > 1.5 && d < 5 && dith(x + dx, ly + dy) < 0.45 * (1 - d / 5)) b.set(x + dx, ly + dy, warm, 0.5);
+    }
+  }
+}
+
 function drawOutside(s, L, info) {
   const b = new Buf(), r = rng(11), snowy = s.ground === 'snow', christmas = s.holiday === 'christmas';
   const { top, bot } = skyColors(s, L);
@@ -202,16 +259,24 @@ function drawOutside(s, L, info) {
 
   const farBase = snowy ? mix(hex('#3e4a72'), hex('#d5e0ec'), L.day) : mix(hex('#1c2836'), hex('#7da38a'), L.day);
   const far = mix(farBase, bot, 0.45);
+  lake(b, L, bot, far);
   for (let x = 0; x < W; x++) {
-    const hy = Math.round(126 + 6 * Math.sin(x * 0.012 + 1) + 4 * Math.sin(x * 0.029 + 2.3) + 2 * Math.sin(x * 0.071));
+    let hy = Math.round(126 + 6 * Math.sin(x * 0.012 + 1) + 4 * Math.sin(x * 0.029 + 2.3) + 2 * Math.sin(x * 0.071));
+    if (x < LAKE.x1) {   // the far hills run down into the lake
+      const m = clamp((x - LAKE.x0) / (LAKE.x1 - LAKE.x0), 0, 1);
+      hy = Math.round(hy * m + (LAKE.y + LAKE.depth) * (1 - m));
+      if (hy >= LAKE.y + LAKE.depth) continue;
+    }
     for (let y = hy; y < 196; y++) b.set(x, y, y === hy ? mix(far, [255, 255, 255], 0.12) : far);
   }
+  headland(b, L, info, farBase, bot, snowy);
 
   const pineCol = mix(hex('#15232b'), hex('#2f5847'), L.day);
   const snowCol = snowy ? mix(hex('#7f8db5'), hex('#f1f5fa'), L.day) : null;
   for (const row of [{ y: 147, fade: 0.45, lo: 3, hi: 6, tall: 14 }, { y: 158, fade: 0.1, lo: 5, hi: 11, tall: 20 }]) {
     for (let x = -4; x < W + 4; x += row.lo + r() * (row.hi - row.lo)) {
-      const h = 10 + r() * row.tall | 0;
+      let h = 10 + r() * row.tall | 0;
+      if (x < LAKE.x0 + 10) h = Math.min(h, row.y - LAKE.y - LAKE.depth + 2);   // lower along the shore, so the water shows
       pine(b, x, row.y + (r() * 3 | 0), h, mix(pineCol, bot, row.fade), snowCol && mix(snowCol, bot, row.fade));
     }
   }
@@ -531,7 +596,7 @@ export function createScene(canvas) {
     dirty.length = 0;
   }
 
-  const WARM = hex('#ffe6b0'), GLOW = hex('#ffc860'), STEAM = [245, 240, 235], STAR = [235, 235, 255], WIRE = [40, 50, 40];
+  const LH_FLASH = hex('#fff6d0'), WARM = hex('#ffe6b0'), GLOW = hex('#ffc860'), STEAM = [245, 240, 235], STAR = [235, 235, 255], WIRE = [40, 50, 40];
   const F_ROWS = [
     ['.y.', '.y.', 'yyy', 'ywy', 'ywy', '.o.'], ['..y', '.y.', 'yyy', 'ywy', 'ywy', '.o.'],
     ['y..', '.y.', 'yyy', 'ywy', 'oyo', '.o.'], ['...', '.y.', 'yyy', 'ywy', 'ywy', '.o.']];
@@ -541,6 +606,16 @@ export function createScene(canvas) {
     frame++;
     F.set(STILL);
     for (const st of info.stars) back(st.x, st.y, STAR, st.a * (0.6 + 0.4 * Math.sin(t * 0.002 + st.p)));
+    // the lighthouse flashes once every five seconds
+    const lh = info.lighthouse;
+    if (lh.lit && t % 5000 < 500) {
+      const k = 1 - (t % 5000) / 500;
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -9; dx <= 9; dx++) {
+        const d = Math.hypot(dx * 0.6, dy * 1.4);
+        if (d < 3.2 && dith(lh.x + dx, lh.y + dy) < k * (1 - d / 3.2) + 0.1) back(lh.x + dx, lh.y + dy, LH_FLASH, 0.8 * k);
+      }
+      back(lh.x, lh.y, LH_FLASH); back(lh.x, lh.y + 1, LH_FLASH);
+    }
     for (const l of info.roofLights) {
       const on = (Math.floor(t / 700) + l.i) % 3 !== 0;
       back(l.x, l.y, BULBS[l.i % BULBS.length], on ? 1 : 0.25);

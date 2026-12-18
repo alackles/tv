@@ -89,3 +89,9 @@ Changes Acacia asked for, all built in mockup 2:
 - Acacia: push the visuals to the TV with one of the demo dates; a fresh session builds the backend. Pinned to 12-26 (`config.json` `nytl.date`).
 - Claude: the tape has no timer of its own; it moves on the scene's 12 fps frames (`scene.onFrame`), every second frame. Its own 6/s timer added ~17 points of a core (extra composited frames); sharing the scene's costs ~5.
 - **Real data, 2026-12-17 (Acacia's go-ahead):** the demo date is gone and `nytl` pushes `nytl.json` twice a day (5 AM and 1 PM editions of today's news). The page rereads the file once a minute and restarts the tape only when today's headlines changed; a failed read mid-day keeps the running tape. `web/nytl.json` is gitignored here: `nytl` owns it and copies it in, so `deploy.sh` always carries the latest.
+
+### A lake and a lighthouse (2026-12-17)
+
+- **Katie's request:** a little lighthouse on a hill behind the treeline, with a Great Lake in the distance, on the left (balancing the moon and the ticker machine on the right). This adds to the settled design; the mockup at `mockups/tv-home/` stays as it was.
+- Claude's drawing, approved by Acacia from a preview ("It is delightful"): the lake fills the left half of the distance with a flat horizon, and the far hills slope down into it. A lopsided headland, steep on the left with a point running out into the water, sits in the bottom-left pane. On it is a white tower with red bands, a gallery, a lantern and a red cap. The trees along that shore are shorter so the water shows. At night the lantern is lit and flashes every five seconds (about 30 pixels for half a second, riding the scene's frames).
+- Left open, not decided: freezing the lake in winter (it's always open water now), matching a real lighthouse (perhaps one nearby, if Katie wants it; a photo would be needed), and a sweeping beam instead of the flash (prettier, but it repaints far more pixels every frame).
