@@ -603,8 +603,11 @@ export function createScene(canvas) {
   function tick() {
     const now = performance.now(), dt = prev ? Math.min(0.2, (now - prev) / 1000) : 0;
     prev = now; draw(now, dt);
+    for (const fn of onFrame) fn();
     setTimeout(tick, Math.max(0, 1000 / 12 - (performance.now() - now)));
   }
 
-  return { set, start() { tick(); } };
+  // Other things that move (the ticker tape) ride on this timer, so they add no frames of their own.
+  const onFrame = [];
+  return { set, start() { tick(); }, onFrame(fn) { onFrame.push(fn); } };
 }

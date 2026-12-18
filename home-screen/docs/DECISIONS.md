@@ -82,3 +82,9 @@ Changes Acacia asked for, all built in mockup 2:
 - Screensaver: Acacia OK'd replacing Ambient with Windowsill's idle view alongside step 5; she's fine with it running warm ("mostly just in case we forget to turn the TV off"; the TV sleeps after 4 h anyway, `sleep_timeout` 14400000). Done.
 - **Home via an accessibility service** (Acacia, 2026-12-17), not by disabling Google's apps. launcherx's HOME priority beats the role; disabling it hands Home to setupwraith, and disabling setupwraith risks system updates (it holds `SystemUpdateService`). Her terms: "if it's too annoying or bad we'll try the update-service option or explore other ideas."
 - Near-boot only: the watcher opens Windowsill on start only within 5 min of boot, so app updates don't pop it over a show. deploy.sh brings it back after an install if Google's home is showing.
+
+### New York Timeless tape (2026-12-17)
+
+- Katie's feature request, built as its own project (`~/apps/nytl`, private `alackles/nytl`); its decisions live there. Here: a ticker tape across the wall under the sill, **only on the screensaver/idle**, coming out of a little ticker machine on a wall shelf at the lower right. Thin tape, a letter at a time (Acacia's picks from the mockup at `mockups/nytl-tape/`).
+- Acacia: push the visuals to the TV with one of the demo dates; a fresh session builds the backend. Pinned to 12-26 (`config.json` `nytl.date`).
+- Claude: the tape has no timer of its own; it moves on the scene's 12 fps frames (`scene.onFrame`), every second frame. Its own 6/s timer added ~17 points of a core (extra composited frames); sharing the scene's costs ~5.

@@ -1,0 +1,41 @@
+{
+  "_about": "Headlines by date (MM-DD) for the screensaver's ticker tape, from alackles/nytl. No years: the TV never shows the answer. For now: the 3 dates of blind trial 1; config.json's nytl.date pins the demo date.",
+  "05-23": [
+    "Belarus forces a passenger jet to land so it can arrest a journalist on board",
+    "Java programming language released",
+    "The Shining opens on 10 screens in New York and Los Angeles",
+    "Soviet supersonic airliner crashes, killing two",
+    "Tsunami from a Chilean earthquake kills 61 in Hawaii",
+    "Navy submarine sinks off New Hampshire on a test dive, killing 26",
+    "Bonnie and Clyde killed in police ambush in Louisiana",
+    "6,000 picketers battle 1,300 National Guard troops in Toledo",
+    "Vienna inventor patents the accordion",
+    "Protestants throw two royal governors out a castle window in Prague"
+  ],
+  "11-17": [
+    "TV network cuts away from football game's thrilling finish to air Heidi for East Coast viewers",
+    "Cargo jet crew reports a UFO 'mothership' over Alaska",
+    "First remote-controlled rover lands on the moon",
+    "Scientists observe the principle behind the transistor",
+    "The Suez Canal opens",
+    "Serial killer is arrested in Boston",
+    "President tells newspaper editors 'I am not a crook'",
+    "The Blasket Islands' remaining residents are evacuated to the mainland",
+    "American sea captain is the first from his country to sight Antarctica",
+    "Action movie star sworn in as governor of California",
+    "Former governor of Jersey goes on trial for treason"
+  ],
+  "12-26": [
+    "Undersea quake off Sumatra sends a tsunami across the Indian Ocean",
+    "Red Sox sell star player to the Yankees",
+    "\"I Want to Hold Your Hand\" is released in America",
+    "The first Kwanzaa is celebrated",
+    "Soviet supersonic airliner goes into service",
+    "Husband-and-wife scientists isolate radium",
+    "Twin earthquakes off Taiwan cut undersea cables, disrupting communications across Asia",
+    "China opens the world's longest high-speed rail route, Beijing to Guangzhou",
+    "Strange lights reported in a Suffolk forest beside a US air base",
+    "A theater fire in Richmond kills 72, including Virginia's governor",
+    "Mathematician writes to a friend announcing eight-dimensional numbers"
+  ]
+}

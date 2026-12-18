@@ -109,3 +109,7 @@ body { font-family: Jersey, monospace; color: var(--ink); font-variant-ligatures
 
 #toast { left: 50%; top: 196px; transform: translateX(-50%); opacity: 0; transition: opacity .3s steps(3); white-space: nowrap; }
 #toast.show { opacity: 1; }
+
+/* New York Timeless: the ticker tape across the wall under the sill (tape.js), only on the screensaver */
+#tape { position: absolute; left: 0; top: 212px; width: 480px; image-rendering: pixelated; opacity: 0; transition: opacity .8s steps(4); }
+#stage[data-view=idle] #tape { opacity: 1; transition: opacity 1.6s 1.2s steps(6); }

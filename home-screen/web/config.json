@@ -2,6 +2,7 @@
   "room": { "wall": "clay", "curtain": "gingham", "dock": "frames" },
 
   "idle_minutes": 5,
+  "nytl": { "file": "nytl.json", "date": "12-26" },
   "weather": { "lat": 42.8728, "lon": -100.5504, "tz": "America/Chicago" },
   "holidays": [
     { "name": "christmas", "from": "12-01", "to": "01-06" }

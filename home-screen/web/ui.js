@@ -3,6 +3,7 @@
 // weather, the idle timer, and the Android bridge (window.TV) for opening apps.
 import { createScene, light, roomColor } from './scene.js';
 import { createFrost } from './frost.js';
+import { createTape } from './tape.js';
 
 const $ = s => document.querySelector(s);
 const stage = $('#stage');
@@ -219,6 +220,7 @@ let view = 'home';
 
 function setView(v) {
   if (v === view) return;
+  tape.run(v === 'idle');   // the ticker tape only runs on the screensaver
   frost.view(v, v === 'idle' ? 2600 : view === 'idle' ? 1400 : 600);
   view = v; stage.dataset.view = v; focus();
 }
@@ -306,12 +308,32 @@ function updatePanels() {
 // ---------- scene ----------
 const scene = createScene($('#scene'));
 const frost = createFrost($('#frost'));
+
+// ---------- New York Timeless: ticker tape on the screensaver (alackles/nytl) ----------
+// nytl.json holds headlines by date ("12-26": [...]). config.json's nytl.date pins one date
+// (a demo); without it the tape follows today, and checks for a new day with the clock.
+const NOTAPE = { run() {}, light() {}, frame() {} };
+let tape = NOTAPE, tapeKey = '', tapeLight = 'rgb(255,255,255)';
+scene.onFrame(() => tape.frame());   // the tape moves on the scene's own frames
+const mmdd = d => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+async function loadTape() {
+  const key = new URLSearchParams(location.search).get('date') || CFG.nytl?.date || mmdd(new Date());
+  if (key === tapeKey) return;
+  tapeKey = key; tape.run(false); tape = NOTAPE;
+  const cv = $('#tape'); cv.width = cv.width;   // clear yesterday's tape
+  try {
+    const news = await (await fetch(CFG.nytl?.file || 'nytl.json', { cache: 'no-store' })).json();
+    if (news[key]?.length) tape = createTape(cv, news[key]);
+  } catch (err) { /* no headlines file yet: the wall stays bare */ }
+  tape.light(tapeLight); tape.run(view === 'idle');
+}
 function apply() {
   const st = sceneState(), L = light(st);
   scene.set(st); frost.light(L.day);
   const root = document.documentElement.style;
   root.setProperty('--frame', roomColor('#8a5a3a', L)); root.setProperty('--frame-hi', roomColor('#a87550', L));
   root.setProperty('--frame-lo', roomColor('#6b4429', L));
+  tapeLight = roomColor('#ffffff', L); tape.light(tapeLight);
   drawHangers(L); drawLine(L); towels.forEach(cv => drawTowel(cv, L));
   $('#dock').className = S.dock;
   updatePanels();
@@ -345,6 +367,7 @@ async function fetchWeather() {
   }
 }
 function tickClock(force) {
+  loadTape();   // a new day means a new tape
   if (!S.live) return;
   const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
   const big = force || Math.abs(h - S.hour) > 0.1; S.hour = h;
@@ -361,7 +384,7 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 
-// URL parameters, for previews and screenshots on church: ?view=daughter&hour=12&weather=clear&temp=70&holiday=none&focus=7&shot=1
+// URL parameters, for previews and screenshots on church: ?view=daughter&hour=12&weather=clear&temp=70&holiday=none&focus=7&date=11-17&shot=1
 // Any of hour/weather/temp freezes the scene instead of following the real clock and sky.
 const q = new URLSearchParams(location.search);
 if (q.has('hour')) { S.hour = +q.get('hour'); S.live = false; }
@@ -371,7 +394,7 @@ if (q.has('holiday')) S.holiday = q.get('holiday');
 if (q.has('shot')) document.body.classList.add('notrans');
 if (q.has('focus')) idx.home = +q.get('focus');
 document.fonts.load('10px Jersey').finally(() => {
-  apply(); const v = q.get('view') || 'home'; frost.jump(v); view = v; stage.dataset.view = v; focus();
+  apply(); const v = q.get('view') || 'home'; frost.jump(v); view = v; stage.dataset.view = v; focus(); loadTape();
   scene.start(); poke();
   if (S.live) fetchWeather();
 });
