@@ -238,6 +238,63 @@ function headland(b, L, info, farBase, bot, snowy) {
   }
 }
 
+// Totoro waits by the street lamp, under his umbrella, only when it rains
+// (Katie's request, after a pixel-art picture she found: the lamp stands in
+// for the bus-stop sign). Drawn before the lamp so its light falls on him.
+const TOTORO = {
+  x: 304,
+  pal: { u: '#2b2d3d', r: '#454a63', m: '#7d7872', d: '#5e5a56', w: '#e8dfc6', e: '#f6f4ee', k: '#1f1d1f', g: '#78b05a' },
+  rows: [
+    '.........uuuuuuu.........',
+    '......uuuuurrruuuuu......',
+    '....uuuuruuuuuuuruuuu....',
+    '...uuuruuuuuuuuuuuruuu...',
+    '..uuuruuuuuuuuuuuuuruuu..',
+    '.uu.uu.uu.uukuu.uu.uu.uu.',
+    '.......m.....k...m.......',
+    '......mmm....k..mmm......',
+    '......mmmmgggkgmmmm......',
+    '.....mmmmmggmkmmmmmm.....',
+    '....mmmmmmmmmkmmmmmmm....',
+    '....mmeeemmmmkmeeemmm....',
+    '...mmmekemmkkkmekemmmm...',
+    '...mmmeeemmmmkmeeemmmm...',
+    '.kkmmmmmmmmmmkmmmmmmmkk..',
+    '..kkmmmmmmmmmkmmmmmmkk...',
+    '..mmmmmmmmmmmkmmmmmmmm...',
+    '..mmmmmmmmmmdddmmmmmmm...',
+    '.mmmmmwwwwwmmmmmmmmmmmd..',
+    '.mmmwwwwwwwwwmmmmmmmmmd..',
+    '.mmwmwwwmwwwmwmmmmmmmmd..',
+    '.mwmwmwmwmwmwmwmmmmmmmd..',
+    '.mwwwwwwwwwwwwmmmmmmmmd..',
+    'mmwwwwwwwwwwwwwmmmmmmmmd.',
+    'mmwwwwmwwwmwwwwmmmmmmmmd.',
+    'mmwwwmwmwmwmwwwmmmmmmmmd.',
+    'mmwwwwwwwwwwwwwmmmmmmmmd.',
+    'mmwwwwwwwwwwwwwmmmmmmmmd.',
+    'mmwwwwwwwwwwwwwmmmmmmmmd.',
+    'mmwwwwwwwwwwwwwmmmmmmmmd.',
+    'mmwwwwwwwwwwwwwmmmmmmmmd.',
+    'mmmwwwwwwwwwwwmmmmmmmmmd.',
+    '.mmmwwwwwwwwwmmmmmmmmmdd.',
+    '.mmmmwwwwwwwmmmmmmmmmmdd.',
+    '..mmmmmwwwmmmmmmmmmmmdd..',
+    '..dmmmmmmmmmmmmmmmmmmdd..',
+    '...dkdkdmmmmmmmmdkdkdd...',
+  ],
+};
+
+function totoro(b, L) {
+  const tint = mixf([0.42, 0.42, 0.58], [1, 1, 1], L.day);
+  const pal = Object.fromEntries(Object.entries(TOTORO.pal).map(([k, h]) => [k, mul(hex(h), tint)]));
+  pal.e = mul(hex(TOTORO.pal.e), mixf(tint, [1, 1, 1], 0.6));   // his eyes still catch the light after dark
+  const n = TOTORO.rows.length, base = groundY(TOTORO.x + 12) + 1;
+  TOTORO.rows.forEach((row, j) => [...row].forEach((ch, i) => {
+    if (ch !== '.') b.set(TOTORO.x + i, base - n + j, pal[ch]);
+  }));
+}
+
 function drawOutside(s, L, info) {
   const b = new Buf(), r = rng(11), snowy = s.ground === 'snow', christmas = s.holiday === 'christmas';
   const { top, bot } = skyColors(s, L);
@@ -306,6 +363,8 @@ function drawOutside(s, L, info) {
       if (snowy) for (let xx = x + 2; xx <= x + 11; xx++) if (hash(xx, dy) > 0.35) b.set(xx, gy - dy - 1, gTop);
     }
   }
+
+  if (s.weather === 'rain') totoro(b, L);
 
   // a street lamp, lit after dark
   info.lampOn = L.day < 0.5;

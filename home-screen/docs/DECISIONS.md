@@ -29,7 +29,7 @@ Who decided what, and why. Acacia's choices are marked as hers; the rest are con
 - **Pixel art, drawn in code by Claude.** Simple assets are fine. If Katie dislikes one, she may draw her own replacement, so keep drawn assets swappable.
 - The home screen is a **windowsill**: a window onto the real weather and time of day, seasonal objects on the sill, holiday decorations on top, and the clock, weather, calendar, town, and app tiles as cozy overlay panels.
 - **Idle mode doubles as the screensaver:** after a while the panels fade, leaving just the window. Acacia loves this.
-- The Ghibli references were about the vibe. No Ghibli characters get drawn.
+- The Ghibli references were about the vibe. ~~No Ghibli characters get drawn.~~ **Corrected 2026-12-18:** that second sentence was Claude's call, not Acacia's. She doesn't mind Claude drawing Ghibli characters, working from a reference the household provides (see "Totoro in the rain" below).
 - Next: a visual mockup on the hub's mockups page. Code for the TV comes after she has seen it.
 
 ### Mockup 1 feedback (2026-12-17)
@@ -103,3 +103,9 @@ Changes Acacia asked for, all built in mockup 2:
 
 - Katie supplied new posters for Howl's Moving Castle and My Neighbor Totoro (Acacia: "replace the existing ones with (crops of) these"). Claude cropped each to its artwork, without the title or credits, since a poster is about 216 px wide on the TV and the name card already says HOWL and TOTORO: Howl and Sophie in the feathers, and Mei with her umbrella beside Totoro at the bus stop (the crop starts below "Hayao Miyazaki", which clips the tips of Totoro's ears). Saved at 324×480, the frame's shape. The full-size originals are in `references/posters/` (gitignored, so on church only).
 - Same day, Katie's images for **Kiki** and **Chihiro**, so all four Ghibli posters now match: art only, no titles. Kiki is cropped below the title, to Kiki and Jiji at the bakery counter. Chihiro's image was square, and a poster-shaped crop that kept No-Face also caught the red Japanese title, so Claude painted the title out with the flat black background (one solid color, so it leaves no trace). The originals are in `references/posters/`.
+
+### Totoro in the rain (2026-12-18)
+
+- **Katie's request**, from a pixel-art picture she found: Totoro (just him, not the whole picture) out the window **only when it's raining** (the live weather's rain, drizzle, showers and thunderstorms; not snow). Approved by Acacia from a preview.
+- Claude's drawing: a hand-drawn 25×37 sprite (`TOTORO` in scene.js) following the picture. The picture itself was too dark and too large to shrink in (it's 128×128 pixel art, Totoro about 62×100). He holds his black umbrella, stands just right of the street lamp (which plays the picture's bus-stop sign), is drawn before the lamp so its light falls on him, and is tinted for the time of day. His eyes keep more of their brightness after dark.
+- Left open: whether he should also come out in snow or fog, since December rain is rare in Valentine.
