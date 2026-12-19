@@ -403,6 +403,29 @@ function tickClock(force) {
 }
 setInterval(tickClock, 15000);
 
+// ---------- the freighter (Katie): once a day, crossing the lake ----------
+// Some time between 7 AM and 11 PM it takes about an hour to cross, on the
+// screensaver only, whether or not anyone is watching. The day's start time and
+// direction come from a hash of the date: random-looking, the same every time
+// the page loads, and nothing to fetch. ?ship=0.4 shows it 40% of the way across.
+const SHIP = { from: 7 * 60, to: 23 * 60, minutes: 60 };
+function shipDay(d) {
+  let h = 2166136261;
+  for (const ch of `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;   // mix, or neighboring dates land in a pattern
+  h >>>= 0;
+  return { start: SHIP.from + h % (SHIP.to - SHIP.minutes - SHIP.from + 1), dir: (h >>> 16) & 1 ? 1 : -1 };
+}
+window.shipToday = () => { const { start, dir } = shipDay(new Date()); return `${Math.floor(start / 60)}:${String(start % 60).padStart(2, '0')} ${dir < 0 ? 'westward (right to left)' : 'eastward'}`; };
+scene.ship(() => {
+  if (view !== 'idle') return null;
+  const d = new Date(), { start, dir } = shipDay(d);
+  if (q.has('ship')) return { f: +q.get('ship'), dir: +(q.get('dir') || dir) };
+  const now = S.live ? d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 : S.hour * 60;
+  const f = (now - start) / SHIP.minutes;
+  return f >= 0 && f <= 1 ? { f, dir } : null;
+});
+
 // ---------- fit the stage to the screen ----------
 function fit() {
   const k = Math.min(innerWidth / 480, innerHeight / 270);

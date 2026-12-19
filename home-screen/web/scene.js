@@ -295,6 +295,28 @@ function totoro(b, L) {
   }));
 }
 
+// A Great Lakes freighter (Katie's request): once a day it crosses the lake,
+// about an hour from end to end (ui.js picks the time and says how far along it
+// is). A laker's profile: pilothouse at the bow, a long flat deck of hatches,
+// the engine house and stack at the stern. Drawn facing left; mirrored to go
+// right. y = lit windows, l = running lights (both only after dark).
+const SHIP = {
+  water: 129,                         // its waterline, just below the horizon
+  path: [266, -44],                   // left edge of the ship at the start and end of a leftward trip
+  pal: { h: '#6e2b24', b: '#3a1c1a', d: '#8a3a30', w: '#e9e4d8', s: '#b8452f', k: '#26222a', y: '#e9e4d8', l: null },
+  lit: { y: '#ffd98a', l: '#fff4dc' },
+  rows: [
+    '..l......................kk.....l.',
+    '..ww.....................ss.......',
+    '.wwww..................wwssww.....',
+    '.wyyw..................wyyyyw.....',
+    '.wwww..................wwwwww.....',
+    'hhhhhhdhhdhhdhhdhhdhhdhhhhhhhhhhh.',
+    '.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh..',
+    '..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..',
+  ],
+};
+
 function drawOutside(s, L, info) {
   const b = new Buf(), r = rng(11), snowy = s.ground === 'snow', christmas = s.holiday === 'christmas';
   const { top, bot } = skyColors(s, L);
@@ -317,6 +339,7 @@ function drawOutside(s, L, info) {
   const farBase = snowy ? mix(hex('#3e4a72'), hex('#d5e0ec'), L.day) : mix(hex('#1c2836'), hex('#7da38a'), L.day);
   const far = mix(farBase, bot, 0.45);
   lake(b, L, bot, far);
+  const behindShip = b.d.slice();   // everything drawn after this point hides the freighter
   for (let x = 0; x < W; x++) {
     let hy = Math.round(126 + 6 * Math.sin(x * 0.012 + 1) + 4 * Math.sin(x * 0.029 + 2.3) + 2 * Math.sin(x * 0.071));
     if (x < LAKE.x1) {   // the far hills run down into the lake
@@ -388,6 +411,22 @@ function drawOutside(s, L, info) {
     const fog = mix(bot, [255, 255, 255], 0.35);
     for (let y = 80; y < 196; y++) for (let x = 0; x < W; x++)
       if (dith(x, y) < 0.35 + 0.35 * Math.sin((y - 80) / 116 * Math.PI)) b.set(x, y, fog, 0.55);
+  }
+  // Where the freighter can show: pixels nothing was drawn over after the lake
+  // (the far shore, the headland, the trees and the fog all hide it).
+  info.shipShows = new Uint8Array(W * H);
+  for (let y = SHIP.water - SHIP.rows.length - 1; y <= SHIP.water + 1; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    info.shipShows[y * W + x] = b.d[i] === behindShip[i] && b.d[i + 1] === behindShip[i + 1] && b.d[i + 2] === behindShip[i + 2] ? 1 : 0;
+  }
+  {   // its colors at this light, a little hazy with distance
+    const tint = mixf([0.42, 0.42, 0.58], [1, 1, 1], L.day), night = L.day < 0.55;
+    info.shipPal = {};
+    for (const [k, h] of Object.entries(SHIP.pal)) {
+      const lit = night && SHIP.lit[k];
+      info.shipPal[k] = lit ? hex(lit) : h ? mix(mul(hex(h), tint), bot, 0.25) : null;
+    }
+    info.wake = mix(bot, [255, 255, 255], 0.35);
   }
   return b;
 }
@@ -592,7 +631,7 @@ function makeParticles(s) {
 
 export function createScene(canvas) {
   const ctx = canvas.getContext('2d');   // GPU canvas: a software one (willReadFrequently) measured worse on the TV
-  let s, L, info, parts, prev = 0, frame = 0;
+  let s, L, info, parts, prev = 0, frame = 0, shipAt = null;
   const r = rng(99);
 
   // Each frame starts from a still picture (outside, then glass, then room)
@@ -675,6 +714,23 @@ export function createScene(canvas) {
       }
       back(lh.x, lh.y, LH_FLASH); back(lh.x, lh.y + 1, LH_FLASH);
     }
+    // the freighter, when ui.js says it's crossing
+    const sp = shipAt && shipAt();
+    if (sp) {
+      const [a, z] = SHIP.path, n = SHIP.rows.length, len = SHIP.rows[0].length;
+      const left = Math.round(sp.dir < 0 ? a + (z - a) * sp.f : z + (a - z) * sp.f);
+      SHIP.rows.forEach((row, j) => {
+        for (let i = 0; i < len; i++) {
+          const c = info.shipPal[row[sp.dir < 0 ? i : len - 1 - i]]; if (!c) continue;
+          const x = left + i, y = SHIP.water - n + 1 + j;
+          if (x >= 0 && x < W && info.shipShows[y * W + x]) back(x, y, c);
+        }
+      });
+      for (let k = 1; k <= 5; k++) {   // a little wake behind the stern
+        const x = sp.dir < 0 ? left + len - 2 + k : left + 1 - k, y = SHIP.water + 1;
+        if (x >= 0 && x < W && info.shipShows[y * W + x]) back(x, y, info.wake, 0.6 - k * 0.1);
+      }
+    }
     for (const l of info.roofLights) {
       const on = (Math.floor(t / 700) + l.i) % 3 !== 0;
       back(l.x, l.y, BULBS[l.i % BULBS.length], on ? 1 : 0.25);
@@ -743,5 +799,5 @@ export function createScene(canvas) {
 
   // Other things that move (the ticker tape) ride on this timer, so they add no frames of their own.
   const onFrame = [];
-  return { set, start() { tick(); }, onFrame(fn) { onFrame.push(fn); } };
+  return { set, start() { tick(); }, onFrame(fn) { onFrame.push(fn); }, ship(fn) { shipAt = fn; } };
 }
