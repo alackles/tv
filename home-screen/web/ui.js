@@ -404,8 +404,8 @@ function tickClock(force) {
 setInterval(tickClock, 15000);
 
 // ---------- the freighter (Katie): once a day, crossing the lake ----------
-// Some time between 7 AM and 11 PM it takes about an hour to cross, on the
-// screensaver only, whether or not anyone is watching. The day's start time and
+// Some time between 7 AM and 11 PM it takes about an hour to cross, on every
+// view (behind the glass panels it's just a peek), whether or not anyone is watching. The day's start time and
 // direction come from a hash of the date: random-looking, the same every time
 // the page loads, and nothing to fetch. ?ship=0.4 shows it 40% of the way across.
 const SHIP = { from: 7 * 60, to: 23 * 60, minutes: 60 };
@@ -418,7 +418,6 @@ function shipDay(d) {
 }
 window.shipToday = () => { const { start, dir } = shipDay(new Date()); return `${Math.floor(start / 60)}:${String(start % 60).padStart(2, '0')} ${dir < 0 ? 'westward (right to left)' : 'eastward'}`; };
 scene.ship(() => {
-  if (view !== 'idle') return null;
   const d = new Date(), { start, dir } = shipDay(d);
   if (q.has('ship')) return { f: +q.get('ship'), dir: +(q.get('dir') || dir) };
   const now = S.live ? d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 : S.hour * 60;
