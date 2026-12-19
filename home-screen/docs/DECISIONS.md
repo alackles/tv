@@ -122,4 +122,4 @@ Changes Acacia asked for, all built in mockup 2:
 
 - **Acacia's request:** push `cal` into the "today" pane, "feed from own calendar for now, and just show the current days events". Free rein on how. Claude read "own calendar" as hers, not the whole household's (to confirm with her).
 - Claude: cal pushes `cal.json` over adb, the route town and nytl use (the TV can't reach cal). The page keeps it current between pushes: finished events drop off, and midnight rolls over from each entry's own `day`. 12-hour labels like "2pm" and "9:30am", matching the clock pane. Three rows at most, or two and "+N more"; maybes faded like cal's; "now" in place of the time for anything under way. Empty states: "a free day.", "all done for today.", and "can't reach the calendar." when the file is two days old.
-
+- **All three calendars** (Acacia, same day: "Yes, both their events should also show!"). Katie's and Daughter's events join hers, which also confirms that "own calendar" meant hers. Claude: with no viewer, every event shows in full, with no FYI fading or "who's taking Daughter" marks.
