@@ -97,7 +97,7 @@ Changes Acacia asked for, all built in mockup 2:
 
 - **Katie's request:** a little lighthouse on a hill behind the treeline, with a Great Lake in the distance, on the left (balancing the moon and the ticker machine on the right). This adds to the settled design; the mockup at `mockups/tv-home/` stays as it was.
 - Claude's drawing, approved by Acacia from a preview ("It is delightful"): the lake fills the left half of the distance with a flat horizon, and the far hills slope down into it. A lopsided headland, steep on the left with a point running out into the water, sits in the bottom-left pane. On it is a white tower with red bands, a gallery, a lantern and a red cap. The trees along that shore are shorter so the water shows. At night the lantern is lit and flashes every five seconds (about 30 pixels for half a second, riding the scene's frames).
-- Left open, not decided: freezing the lake in winter (it's always open water now), matching a real lighthouse (perhaps one nearby, if Katie wants it; a photo would be needed), and a sweeping beam instead of the flash (prettier, but it repaints far more pixels every frame).
+- Settled (Acacia, 2026-12-18): the lake stays open water in winter (the freighter sails on it now), and the lighthouse stays as drawn, with no matching to a real one and no sweeping beam.
 
 ### Daughter's posters (2026-12-18)
 
