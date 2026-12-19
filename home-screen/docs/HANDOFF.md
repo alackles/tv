@@ -1,6 +1,6 @@
 # Handoff — tv/home-screen
 
-*For the next Claude session. Last updated 2026-12-17.*
+*For the next Claude session. Last updated 2026-12-19.*
 
 Start with `DECISIONS.md` (Acacia's choices, the design), then `DEVICE.md` (what's on the TV, how ADB connects), then `ADB-LOG.md` (every change made to the TV, with undo).
 
@@ -49,7 +49,8 @@ Start with `DECISIONS.md` (Acacia's choices, the design), then `DEVICE.md` (what
 8. **In town panel: live 2026-12-17.** `ui.js` `loadTown()` reads `web/town.json` (rereads once a minute, from `tickClock`) and fills `#town-title` (up to two lines, then "…") and `#town-line` ("Mon Jan 11 · venue", one line, "…" if long). label "coming up in town..."; `event: null` → "not much."; the top two panes are rows 40–91 (`frost.js` and `index.html` must agree); no file or a bad read → the placeholder stays. Written and pushed by `~/apps/town` after its ~2 AM run (`src/town/tv.py`; gitignored here, town owns it). Text goes in as `textContent` only: it's from the web.
 9. **Totoro in the rain: live 2026-12-18** (Katie's request). `TOTORO` sprite and `totoro()` in scene.js, drawn in `drawOutside` when `s.weather === 'rain'`; preview with `?weather=rain`. The same day, Daughter's four Ghibli posters were replaced with Katie's images (DECISIONS.md). Claude may draw Ghibli characters from a reference the household provides (Acacia, 2026-12-18).
 10. **Freighter: live 2026-12-18** (Katie's request). `shipDay()` + `scene.ship(fn)` in ui.js; `SHIP`, the `info.shipShows` mask and the per-frame drawing in scene.js. Preview with `?ship=0.31&dir=-1`; `shipToday()` in DevTools prints today's time. On every view (Acacia): a peek behind the clock pane on home.
-11. Later: Daughter deep links (HBO Max for the Ghibli films, Plex for Blue's Clues and Mister Rogers; Plex artwork for the posters); more holidays; `cal` in the today panel; telemetry.
+11. **Today pane: built 2026-12-19** (Acacia's request; she gave free rein for it). `ui.js` `loadCal()`/`drawCal()` reads `web/cal.json` (reread once a minute, redrawn every clock tick) and fills `#cal-list`, a centered two-column grid: the time label (right-aligned, soft; "now" in full ink for anything under way) and the title (one line, "…"). Up to three rows, or two and "+N more"; maybes faded. Empty: "a free day."; everything finished: "all done for today."; a file two days old: "can't reach the calendar.". Entries carry their own `day`, so midnight rolls over without a push. Written by `~/apps/cal` (`backend/app/tv.py`; gitignored here, cal owns it): Acacia's calendar only, for now. **Pending:** cal's release and its `cal-tv.timer` (auto mode blocked the release); until then the file on the TV is the one pushed by hand on 2026-12-19. Preview: copy `web/` somewhere, write a made-up `cal.json` beside it, serve, and screenshot; never put real titles in shared screenshots.
+12. Later: Daughter deep links (HBO Max for the Ghibli films, Plex for Blue's Clues and Mister Rogers; Plex artwork for the posters); more holidays; Katie's and Daughter's calendars in the today pane; telemetry.
 
 ## Lessons from the mockup work
 

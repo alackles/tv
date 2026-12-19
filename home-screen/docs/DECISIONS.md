@@ -117,3 +117,9 @@ Changes Acacia asked for, all built in mockup 2:
 - **The ship:** a generic laker, 34×8 (`SHIP` in scene.js): pilothouse at the bow, a long deck of hatches, the engine house and stack at the stern. Rust-red hull, white cabins, a red stack with a black top. Lit windows and running lights after dark, and a small wake. Its waterline is at row 129. It sails between the far shore and the headland: a mask built in `drawOutside` (whatever was drawn after the lake) hides it behind the shore, the headland, the trees and fog. It moves about one pixel every 12 seconds.
 - Settled (Acacia, 2026-12-18): the generic laker's colors stay ("this is perfect"); no need to match the Fitzgerald. The ship sails all year, winter included.
 - **Every view, not just the screensaver** (Acacia, same day): on home you get a hazy peek of it behind the clock pane's glass, and a clear look in the gap by the curtain. On Daughter's screen it shows above the posters.
+
+### Today on the calendar (2026-12-19)
+
+- **Acacia's request:** push `cal` into the "today" pane, "feed from own calendar for now, and just show the current days events". Free rein on how. Claude read "own calendar" as hers, not the whole household's (to confirm with her).
+- Claude: cal pushes `cal.json` over adb, the route town and nytl use (the TV can't reach cal). The page keeps it current between pushes: finished events drop off, and midnight rolls over from each entry's own `day`. 12-hour labels like "2pm" and "9:30am", matching the clock pane. Three rows at most, or two and "+N more"; maybes faded like cal's; "now" in place of the time for anything under way. Empty states: "a free day.", "all done for today.", and "can't reach the calendar." when the file is two days old.
+

@@ -4,6 +4,7 @@
   "idle_minutes": 5,
   "nytl": { "file": "nytl.json" },
   "town": { "file": "town.json" },
+  "cal": { "file": "cal.json" },
   "weather": { "lat": 42.8728, "lon": -100.5504, "tz": "America/Chicago" },
   "holidays": [
     { "name": "christmas", "from": "12-01", "to": "01-06" }

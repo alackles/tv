@@ -14,3 +14,7 @@ home-screen/web/nytl.json
 
 # Written by alackles/town (src/town/tv.py) after its 2 AM run, not edited here.
 home-screen/web/town.json
+
+# Written by alackles/cal (backend/app/tv.py) every few minutes when it changes. Real calendar data.
+home-screen/web/cal.json
+home-screen/web/cal.json.new

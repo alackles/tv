@@ -338,6 +338,44 @@ async function loadTape() {
   if (items.length) tape = createTape(cv, items);
   tape.light(tapeLight); tape.run(view === 'idle');
 }
+// ---------- today: Acacia's calendar, from alackles/cal ----------
+// cal (backend/app/tv.py) pushes cal.json every few minutes when it changes: today's and
+// tomorrow's entries, each with the day it's listed under, a ready-made time label, and
+// start/end in epoch seconds. Reread once a minute; redrawn on every clock tick, so finished
+// events drop off and midnight rolls over without a push. No file leaves the placeholder.
+// Titles are real calendar text: textContent only.
+const CAL_ROWS = 3;
+let calRead = 0, calData = null;
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+async function loadCal() {
+  if (Date.now() - calRead >= 60e3) {
+    calRead = Date.now();
+    try { calData = await (await fetch(CFG.cal?.file || 'cal.json', { cache: 'no-store' })).json(); } catch (err) {}
+  }
+  drawCal();
+}
+function drawCal() {
+  if (!calData) return;
+  const now = new Date(), t = now / 1000, today = isoDay(now);
+  const yesterday = isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  const all = calData.events.filter(e => e.day === today);
+  const left = all.filter(e => e.end > t);
+  const list = $('#cal-list');
+  const line = (text, cls = 'small soft') => { const el = document.createElement('div'); el.className = cls; el.textContent = text; return el; };
+  if (calData.date < yesterday) return list.replaceChildren(line("can't reach the calendar."));   // cal stopped pushing
+  if (!all.length) return list.replaceChildren(line('a free day.'));
+  if (!left.length) return list.replaceChildren(line('all done for today.'));
+  const shown = left.length > CAL_ROWS ? left.slice(0, CAL_ROWS - 1) : left;
+  list.replaceChildren(...shown.map(e => {
+    const on = !e.all_day && e.start <= t;   // under way
+    const row = document.createElement('div');
+    row.className = 'cal-row' + (on ? ' now' : '') + (e.maybe ? ' maybe' : '');
+    row.append(line(on ? 'now' : e.time, 'cal-t'), line(e.title, 'cal-w'));
+    return row;
+  }));
+  if (shown.length < left.length) list.append(line(`+${left.length - shown.length} more`));
+}
+
 // ---------- in town: one event a day from alackles/town ----------
 // town picks it at about 2 AM (out/tv.json) and pushes it here as town.json; reread once a
 // minute. No file, or one that won't read, leaves the placeholder; event null says so.
@@ -395,6 +433,7 @@ async function fetchWeather() {
 function tickClock(force) {
   loadTape();   // a new day means a new tape
   loadTown();
+  loadCal();
   if (!S.live) return;
   const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
   const big = force || Math.abs(h - S.hour) > 0.1; S.hour = h;
@@ -443,7 +482,7 @@ if (q.has('holiday')) S.holiday = q.get('holiday');
 if (q.has('shot')) document.body.classList.add('notrans');
 if (q.has('focus')) idx.home = +q.get('focus');
 document.fonts.load('10px Jersey').finally(() => {
-  apply(); const v = q.get('view') || 'home'; frost.jump(v); view = v; stage.dataset.view = v; focus(); loadTape(); loadTown();
+  apply(); const v = q.get('view') || 'home'; frost.jump(v); view = v; stage.dataset.view = v; focus(); loadTape(); loadTown(); loadCal();
   scene.start(); poke();
   if (S.live) fetchWeather();
 });
