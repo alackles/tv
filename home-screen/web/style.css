@@ -39,9 +39,9 @@ body { font-family: Jersey, monospace; color: var(--ink); font-variant-ligatures
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .town-title:empty { display: none; }
 #town-line { max-width: 143px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Today, from cal: up to three rows of "time  title" (or two and "+N more"), centered as a block with the
+/* Today, from cal: up to three rows of "who  time  title" (or two and "+N more"), centered as a block with the
    times right-aligned in their own column. 9 + 2 + 30 fits the 51px pane. */
-#cal-list { display: grid; grid-template-columns: auto minmax(0, max-content); column-gap: 4px; align-items: baseline;
+#cal-list { display: grid; grid-template-columns: auto auto minmax(0, max-content); column-gap: 3px; align-items: baseline;
   justify-content: center; max-width: 141px; }
 #cal-list > .small { grid-column: 1 / -1; }
 .cal-row { display: contents; }
@@ -49,6 +49,10 @@ body { font-family: Jersey, monospace; color: var(--ink); font-variant-ligatures
 .cal-row.now .cal-t { color: var(--etch); }
 .cal-w { font-size: 10px; line-height: 10px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-row.maybe .cal-w { color: var(--etch-soft); }
+.cal-who { font-size: 8px; line-height: 10px; text-align: center; }
+.cal-who.acacia { color: #5f8a5f; }
+.cal-who.katie { color: #c46f7e; }
+.cal-who.daughter { color: #b38b2a; }
 .etch.hi { font-size: 26px; line-height: 24px; }
 .etch.ask { font-size: 15px; line-height: 15px; }
 

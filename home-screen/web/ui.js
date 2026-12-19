@@ -347,6 +347,11 @@ async function loadTape() {
 const CAL_ROWS = 3;
 let calRead = 0, calData = null;
 const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Whose it is (Acacia's idea): a sage A, a blush K, and an ochre D for Daughter.
+function whoMark(who) {
+  const el = document.createElement('div'); el.className = `cal-who ${who}`;
+  el.textContent = { acacia: 'A', katie: 'K', daughter: 'D' }[who] || ''; return el;
+}
 async function loadCal() {
   if (Date.now() - calRead >= 60e3) {
     calRead = Date.now();
@@ -370,7 +375,7 @@ function drawCal() {
     const on = !e.all_day && e.start <= t;   // under way
     const row = document.createElement('div');
     row.className = 'cal-row' + (on ? ' now' : '') + (e.maybe ? ' maybe' : '');
-    row.append(line(on ? 'now' : e.time, 'cal-t'), line(e.title, 'cal-w'));
+    row.append(whoMark(e.who), line(on ? 'now' : e.time, 'cal-t'), line(e.title, 'cal-w'));
     return row;
   }));
   if (shown.length < left.length) list.append(line(`+${left.length - shown.length} more`));
