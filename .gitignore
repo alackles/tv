@@ -18,3 +18,7 @@ home-screen/web/town.json
 # Written by alackles/cal (backend/app/tv.py) every few minutes when it changes. Real calendar data.
 home-screen/web/cal.json
 home-screen/web/cal.json.new
+
+# Written by tv/remote (src/tv_remote/board.py) whenever someone sends a whiteboard. Household drawings.
+home-screen/web/board.json
+home-screen/web/board.json.new

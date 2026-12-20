@@ -1,6 +1,7 @@
 """Web server: the page, a WebSocket for button presses, and pairing endpoints."""
 
 import asyncio
+import base64
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -11,7 +12,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from tv_remote import config
+from tv_remote import board, config
 from tv_remote.layout import LayoutFile
 from tv_remote.tv import TV
 
@@ -20,13 +21,27 @@ log = logging.getLogger(__name__)
 
 tv = TV()
 layout = LayoutFile(config.LAYOUT_FILE)
+board_lock = asyncio.Lock()
+board_pending = False  # a board that hasn't reached the TV yet (it was off, or adb failed)
+
+
+async def retry_board():
+    """Once a minute, try again to put a board on the TV that didn't make it."""
+    global board_pending
+    while True:
+        await asyncio.sleep(60)
+        if board_pending:
+            async with board_lock:
+                board_pending = not await asyncio.to_thread(board.push)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     layout.get()  # fail at startup, not on first press, if the file is broken
     tv.start()
+    retry = asyncio.create_task(retry_board())
     yield
+    retry.cancel()
     tv.stop()
 
 
@@ -47,6 +62,54 @@ def manifest():
 @app.get("/api/layout")
 def get_layout():
     return layout.get().public()
+
+
+# ---------- the whiteboard ----------
+# The pad (web/board.js) draws with Windowsill's own renderer and font, served from there.
+
+@app.get("/board/ink.js")
+def board_ink():
+    return FileResponse(config.HOME_WEB / "ink.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/board/font.ttf")
+def board_font():
+    return FileResponse(config.HOME_WEB / "fonts" / "PatrickHand-Regular.ttf", media_type="font/ttf")
+
+
+@app.get("/api/board")
+def get_board():
+    return board.current()
+
+
+class BoardIn(BaseModel):
+    doc: dict
+    png: str | None = None  # data:image/png;base64,..., the phone's rendering, for the scrapbook
+    blank: bool = False  # the phone found no ink in it
+
+
+PNG_PREFIX = "data:image/png;base64,"
+
+
+@app.post("/api/board")
+async def post_board(body: BoardIn):
+    global board_pending
+    try:
+        doc = board.clean(body.doc)
+    except ValueError as exc:
+        raise HTTPException(400, f"That isn't a board: {exc}")
+    png = None
+    if body.png and body.png.startswith(PNG_PREFIX) and len(body.png) < 4_000_000:
+        try:
+            png = base64.b64decode(body.png[len(PNG_PREFIX):], validate=True)
+        except ValueError:
+            png = None
+    async with board_lock:
+        kept = board.save(doc, png, body.blank)
+        on_tv = await asyncio.to_thread(board.push)
+        board_pending = not on_tv
+    log.info("board: %d marks, scrapbook %s, on the TV %s", len(doc["marks"]), kept, on_tv)
+    return {"ok": True, "on_tv": on_tv}
 
 
 class PairCode(BaseModel):

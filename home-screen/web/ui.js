@@ -404,6 +404,7 @@ function apply() {
   root.setProperty('--frame-lo', roomColor('#6b4429', L));
   tapeLight = roomColor('#ffffff', L); tape.light(tapeLight);
   drawHangers(L); drawLine(L); towels.forEach(cv => drawTowel(cv, L));
+  window.boardLight?.(L);   // the whiteboard on the sill (board.js)
   $('#dock').className = S.dock;
   updatePanels();
 }

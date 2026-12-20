@@ -24,6 +24,7 @@ Each project is a subfolder. Ideas waiting in `~/apps/TODO.md` for this repo: ca
 - `web/`: static page, no build step. `art/icon.svg` → `web/icon-*.png` via `rsvg-convert -w N -h N`.
 - Pairing happens from the web page: the TV shows a code, it's typed on the phone. The cert/key land in `remote/.pairing/` (gitignored, a secret).
 - Served by the user unit `remote/deploy/tv-remote.service` (linked into `~/.config/systemd/user/`) on `127.0.0.1:8740`. Logs: `journalctl --user -u tv-remote`. Restart after Python changes: `systemctl --user restart tv-remote`. Changes to `web/` and `layout.yaml` don't need a restart.
+- The whiteboard (2026-12-19): `web/board.js` (the pad) and `src/tv_remote/board.py` (save, scrapbook in `~/.local/share/tv-remote/whiteboard/`, adb push of `board.json` to Windowsill). The stroke renderer is `home-screen/web/ink.js`, served to phones as `/board/ink.js`.
 - Decisions: `remote/docs/DECISIONS.md`. State and next steps: `remote/docs/HANDOFF.md`.
 
 Commits: `git commit --author="Claude <noreply@anthropic.com>"`.

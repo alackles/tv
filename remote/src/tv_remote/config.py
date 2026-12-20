@@ -6,6 +6,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]  # tv/remote/
 WEB_DIR = ROOT / "web"
 LAYOUT_FILE = ROOT / "layout.yaml"
+# Windowsill's page (tv/home-screen/web): the whiteboard's renderer and font come from there,
+# and a copy of the current board goes there so its deploy.sh carries it.
+HOME_WEB = ROOT.parent / "home-screen" / "web"
+
+# The whiteboard: the current board and the scrapbook of every board sent. Household drawings,
+# kept outside the repo.
+BOARD_DIR = Path(os.environ.get("TV_REMOTE_BOARD", Path.home() / ".local/share/tv-remote/whiteboard"))
 
 # Pairing certificate and key. Gitignored: anyone holding them can control the TV.
 STATE_DIR = Path(os.environ.get("TV_REMOTE_STATE", ROOT / ".pairing"))
