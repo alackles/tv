@@ -7,11 +7,11 @@ Each project is a subfolder. Ideas waiting in `~/apps/TODO.md` for this repo: ca
 | Dir | What | State |
 | --- | --- | --- |
 | `remote/` | Phone remote, a pinnable web app at `https://remote.example.ts.net` | v1 live and paired 2026-12-17; in use, tuning from real use (see `remote/docs/HANDOFF.md`) |
-| `home-screen/` | Windowsill: the household's own TV home screen and screensaver (Android WebView app + `web/` page) | **Live 2026-12-17**: Windowsill is Home (via an accessibility service; launcherx stays enabled) and the screensaver. Start from `home-screen/docs/HANDOFF.md`. Step by step, not free rein (`home-screen/docs/DECISIONS.md`). Every change to the TV goes in `home-screen/docs/ADB-LOG.md` with its undo. |
+| `home-screen/` | Windowsill: the household's own TV home screen and screensaver (Android WebView app + `web/` page) | **Live 2026-12-17**: Windowsill is Home (via an accessibility service; launcherx stays enabled) and the screensaver. Start from `home-screen/docs/HANDOFF.md`. Free rein since 2026-12-19, like `remote/`. Every change to the TV goes in `home-screen/docs/ADB-LOG.md` with its undo. |
 
 ## How Acacia wants to work on this
 
-- Acacia gave free rein on this project (2026-12-17): build as much as makes sense, and pause only for questions, things she could make easier, or input. That replaces the usual one-step-per-turn rule **for `remote/` only**. `home-screen/` is step by step (see its DECISIONS.md).
+- Acacia gave free rein on this project (2026-12-17): build as much as makes sense, and pause only for questions, things she could make easier, or input. That replaces the usual one-step-per-turn rule. It covered `remote/` only at first; on 2026-12-19 she lifted the step-by-step rule for `home-screen/` too ("I trust that project by now"). Every TV change still goes in its ADB-LOG.md with its undo.
 - She'll come in and ask "can the remote do X?" Claude is the main coding audience. Most button changes are edits to `remote/layout.yaml`, which the server rereads live.
 - Acacia and Katie both use it: Acacia on Android, Katie on iPhone. Buttons, not trackpads (their stated preference).
 - Captions are always on in the household, so caption toggling is never needed.

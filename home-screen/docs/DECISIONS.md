@@ -6,7 +6,7 @@ Who decided what, and why. Acacia's choices are marked as hers; the rest are con
 
 - Apps-only mode is better than stock but not enough: the background still scrolls the streaming services' shows. She wants a full replacement, and is curious what Claude can do on the device.
 - Developer options, USB debugging, and Wireless debugging are on. ADB may stay on permanently.
-- Working pace: step by step, since this changes a device the household shares. Claude may take a couple of steps at a time when it has laid them out and they seem good, and slows down at design-critical steps.
+- ~~Working pace: step by step, since this changes a device the household shares. Claude may take a couple of steps at a time when it has laid them out and they seem good, and slows down at design-critical steps.~~ **Lifted 2026-12-19** (Acacia: "Lift the step by step restriction on windowsill, I trust that project by now"). Windowsill now works like `remote/`: build as much as makes sense, and pause for questions and input. Logging every TV change in ADB-LOG.md with its undo stays.
 - Google Assistant and voice search aren't used. Nothing needs to keep them working.
 - Casting from phones (e.g. YouTube) is used occasionally and must keep working.
 - Settings should stay reachable from the TV's home screen. The only remotes are phone apps, so the kid can't wander in anyway.
@@ -124,3 +124,12 @@ Changes Acacia asked for, all built in mockup 2:
 - Claude: cal pushes `cal.json` over adb, the route town and nytl use (the TV can't reach cal). The page keeps it current between pushes: finished events drop off, and midnight rolls over from each entry's own `day`. 12-hour labels like "2pm" and "9:30am", matching the clock pane. Three rows at most, or two and "+N more"; maybes faded like cal's; "now" in place of the time for anything under way. Empty states: "a free day.", "all done for today.", and "can't reach the calendar." when the file is two days old.
 - **All three calendars** (Acacia, same day: "Yes, both their events should also show!"). Katie's and Daughter's events join hers, which also confirms that "own calendar" meant hers. Claude: with no viewer, every event shows in full, with no FYI fading or "who's taking Daughter" marks.
 - **Whose each event is** (Acacia, same day): a small letter before each time, a sage **A** (`#5f8a5f`), a blush **K** (`#c46f7e`), and an ochre **D** (`#b38b2a`) for Daughter. Claude first drew Daughter a little pixel star, as Acacia had pictured it; she switched it to a D for consistency ("super cute but maybe we'll just change it to a little [D]"). The colors are darkened from the pastels so they read on the white glass.
+
+### A whiteboard on the sill (2026-12-19)
+
+- **Acacia's idea:** a tiny whiteboard sitting on the windowsill that she or Katie can draw on, by opening a freeform drawing pad on their phones from the remote. Plain text entry and drawing, with about four colors.
+- "Fingerpainting" meant **drawing the way you do in Jackbox's Drawful**: smooth finger-drawn lines, one brush, a few colors. Not paint texture.
+- Her calls, from Claude's list: **dry-erase colors** (black, red, blue, green); **text is typed, then tapped into place**, in a handwriting font; **sent on Done**, not live (the TV then draws the new board in, stroke by stroke); **on every view where the sill shows** (home, the screensaver, Daughter's screen).
+- **Scrapbook** (Acacia: "so cute"): wiping a board saves the old one somewhere on church. No links to it from the remote or the TV.
+- Size, spot, and how the ink is drawn: to be picked from the mockup at `mockups/whiteboard/` (tiny/small/big; left/right; chunky/fine/smooth).
+- Claude: the board is kept as strokes, not a picture (shared renderer `ink.js`), so the TV draws it at its own resolution and in the room's light. Undo, and a two-tap wipe. On Daughter's screen the board stands behind the posters, which hang in front of the sill. Font: Patrick Hand (OFL).
