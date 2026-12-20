@@ -52,15 +52,28 @@ function drawFrame() {
 const drawInk = upto => render(ink.getContext('2d'), doc, ink.width, ink.height,
   { tint: hx => roomColor(hx, L), upto, crisp: true });
 
-// A new board draws itself in at 12 fps (the scene's rate), over 1.5 to 5 s
-// depending on how much is on it. Nothing runs between boards.
+// How much of board b is already up: the ink in the marks it shares, from the start, with a.
+// Each send carries the whole board, so a board that was added to starts with the old one.
+function shared(a, b) {
+  let n = 0;
+  for (let i = 0; i < Math.min(a.marks.length, b.marks.length); i++) {
+    if (JSON.stringify(a.marks[i]) !== JSON.stringify(b.marks[i])) break;
+    n += units({ marks: [a.marks[i]] });
+  }
+  return n;
+}
+
+// A new board draws itself in at 12 fps (the scene's rate): only what's new, the rest stays
+// put. 1.5 to 5 s depending on how much is new. Nothing runs between boards.
 function show(d, animate) {
+  const from = shared(doc, d);
   doc = d; clearTimeout(drawIn); drawIn = null;
   if (!animate) return drawInk();
-  const total = units(d), secs = Math.min(5, Math.max(1.5, total / 90)), t0 = performance.now();
+  const total = units(d), fresh = total - from;
+  const secs = Math.min(5, Math.max(1.5, fresh / 90)), t0 = performance.now();
   const step = () => {
     const f = Math.min(1, (performance.now() - t0) / (secs * 1000));
-    drawInk(f * total);
+    drawInk(from + f * fresh);
     drawIn = f < 1 ? setTimeout(step, 1000 / 12) : null;
   };
   step();
