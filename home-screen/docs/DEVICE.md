@@ -8,6 +8,7 @@
 - Church is paired (2026-12-17, `adb pair` with a code from the TV's Wireless debugging screen). Pairing keys live in `~/.android/` on church. Pairing is one-time; connecting isn't.
 - The connect port is random and can change (it was 45555). The TV advertises it over mDNS as `_adb-tls-connect._tcp`. `adb mdns services` lists it, and the adb server auto-connects to paired devices it sees there. Manual: `adb connect 192.168.x.x:<port>`.
 - Unknown yet: whether Wireless debugging survives a reboot on this model. Check after the next reboot.
+- **Android turns Wireless debugging off whenever Wi-Fi drops**, even briefly (logcat: `AdbDebuggingManager: Network disconnected. Disabling adbwifi.`; seen 2026-12-20 at 03:08, with no reboot). Since 2026-12-20 Windowsill's `AdbKeeper` turns it back on within ~2 s once Wi-Fi is up (it holds `WRITE_SECURE_SETTINGS`, granted over adb). Each time, the port changes; the adb server picks the new one up over mDNS. Stale mDNS entries for old ports can linger in `adb mdns services`.
 - Two serials show up for the same TV (the IP one and the mDNS one). Pass `-s` or set `ANDROID_SERIAL` to pick one.
 
 ## Hardware and OS

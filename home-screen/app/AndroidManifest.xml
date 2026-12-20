@@ -3,8 +3,8 @@
      showing web/ (pushed over ADB into the app's external files dir). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.alackles.windowsill"
-    android:versionCode="5"
-    android:versionName="0.5">
+    android:versionCode="6"
+    android:versionName="0.6">
 
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -12,6 +12,12 @@
 
     <!-- The weather comes from Open-Meteo. -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- AdbKeeper: turns Wireless debugging back on after Android switches it
+         off on a Wi-Fi drop. WRITE_SECURE_SETTINGS only takes effect once
+         granted over adb (pm grant ...); revoking it is the off switch. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
     <!-- Android 11+ hides other apps unless asked: this makes every app
          with a launchable activity visible, so the page can open them. -->

@@ -33,6 +33,7 @@ public class HomeWatcher extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+        new AdbKeeper(this).start();
         if (SystemClock.elapsedRealtime() < 5 * 60000) {
             Log.i(Page.TAG, "started near boot: opening Windowsill");
             openHome();
