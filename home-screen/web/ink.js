@@ -10,7 +10,7 @@
 
 export const ASPECT = 2 / 3;   // width / height
 export const COLORS = { black: '#1d1d22', red: '#d3343c', blue: '#2a5bd7', green: '#1d8a4a' };
-export const LINE = 0.05;      // line width, as a share of the board's width
+export const LINE = 0.0375;    // line width, as a share of the board's width (0.05 until Acacia's 75%, 2026-12-19)
 export const ERASER = 0.15;    // the eraser's, likewise: a thick white line
 export const TEXT = 0.25;      // text height, as a share of the board's width
 export const FONT = 'Patrick Hand';
