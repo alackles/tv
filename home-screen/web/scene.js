@@ -15,7 +15,7 @@ const FLAME = { x: 65, y: 159 };
 const HOOKS = [30, 135, 240, 345, 450];
 const BULBS = ['#ff5a5a', '#5ee08a', '#ffd75a', '#6aa8ff', '#ff8ad0'].map(h => hex(h));
 const HOUSES = [
-  { x: 58, w: 20, h: 12, wall: '#9a6450' }, { x: 150, w: 16, h: 11, wall: '#6f8396' },
+  { x: 116, w: 20, h: 12, wall: '#9a6450' }, { x: 150, w: 16, h: 11, wall: '#6f8396' },
   { x: 184, w: 24, h: 14, wall: '#a8735c' }, { x: 254, w: 18, h: 12, wall: '#62806e' },
   { x: 334, w: 22, h: 13, wall: '#ad8458' }, { x: 398, w: 18, h: 11, wall: '#7d6d92' },
 ];
