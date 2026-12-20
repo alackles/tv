@@ -136,6 +136,7 @@ async function loadLayout() {
   }
   const box = $("#apps");
   box.replaceChildren();
+  box.hidden = !layout.apps.length;
   for (const app of layout.apps) {
     const btn = document.createElement("button");
     btn.className = "btn";

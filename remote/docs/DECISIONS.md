@@ -15,6 +15,8 @@ Who decided what, and why. Acacia's choices are marked as hers; the rest are con
 - Free rein to build this project without stopping after each step.
 - Skip back/forward: each app's own skip length is fine (2026-12-17). No need to force 15 s; per-app overrides only if an app's key does something unhelpful (e.g. enters a scrub mode).
 
+- **Quick-launch buttons removed** (2026-12-19): "They don't work anyways and I've been meaning to clear them." `layout.yaml`'s `apps` list is empty (the old entries are in a comment) and the page hides the row while it's empty. Their place went to the whiteboard button; she left where to put it to Claude.
+
 ## Conventions (Claude)
 
 - **Talk to the TV with the Android TV Remote protocol (`androidtvremote2`)**, not the Cast protocol. Cast only controls cast sessions; this protocol is what the physical remote speaks (keys, app launch, text).
@@ -28,3 +30,5 @@ Who decided what, and why. Acacia's choices are marked as hers; the rest are con
 - **A broken `layout.yaml` edit keeps the last good layout** instead of crashing the remote.
 - **iOS haptics** via the Safari 18 switch-checkbox trick (a hidden `<input type="checkbox" switch>` toggled on press). Android uses `navigator.vibrate`. Whether Katie wants it is hers to say.
 - **Port 8740**, bound to 127.0.0.1. Tailscale serve handles TLS and tailnet-only access.
+- **Page files are revalidated on every load** (`Cache-Control: no-cache` on `/static/` and `/board/`, plus a one-time `?v=2` on the links): a pinned remote on Acacia's phone kept a cached `style.css` from before the whiteboard, so the pad opened below the screen (2026-12-19). A 304 per file per load is nothing on the tailnet.
+- **The whiteboard button is one wide, labeled button** where the app row was, since it's the remote's one feature that isn't a TV key.

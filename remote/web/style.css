@@ -209,9 +209,10 @@ header { display: flex; align-items: center; justify-content: space-between; }
 
 #haptic { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; overflow: hidden; }
 
-/* --- header buttons --- */
+/* --- whiteboard button (where the app row was) --- */
 
-.head-btns { display: flex; gap: 10px; }
+.board-row .btn { width: 100%; min-height: 58px; font-size: 17px; }
+.apps[hidden] { display: none; }
 .btn.round.small { width: 42px; height: 42px; min-height: 0; font-size: 17px; }
 
 /* --- whiteboard (board.js) --- */

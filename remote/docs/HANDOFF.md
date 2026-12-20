@@ -6,7 +6,8 @@
 
 - v1 is **live and paired** (2026-12-17). `svc:remote` serves `http://127.0.0.1:8740` (Acacia ran the sudo serve line). Acacia paired from her phone; the d-pad feel is good on Android.
 - Tests: 8, `uv run pytest -q` (4 layout, 4 whiteboard).
-- **Whiteboard** (2026-12-19): the header's board button opens a drawing pad (`web/board.js`) for the little whiteboard on Windowsill's sill. `src/tv_remote/board.py` checks and saves each board, keeps the scrapbook (`~/.local/share/tv-remote/whiteboard/`), and pushes `board.json` to the TV over adb; `app.py` has `GET/POST /api/board`, a once-a-minute retry, and serves Windowsill's `ink.js` and font under `/board/`. Design and decisions live in `home-screen/docs/` (DECISIONS.md, "A whiteboard on the sill").
+- **App buttons removed** (2026-12-19, Acacia): `layout.yaml` `apps: []`; the row hides itself. The current-app highlighting question below is moot for now.
+- **Whiteboard** (2026-12-19): the wide Whiteboard button under the header opens a drawing pad (`web/board.js`) for the little whiteboard on Windowsill's sill. `src/tv_remote/board.py` checks and saves each board, keeps the scrapbook (`~/.local/share/tv-remote/whiteboard/`), and pushes `board.json` to the TV over adb; `app.py` has `GET/POST /api/board`, a once-a-minute retry, and serves Windowsill's `ink.js` and font under `/board/`. Design and decisions live in `home-screen/docs/` (DECISIONS.md, "A whiteboard on the sill").
 
 ## Next
 

@@ -5,19 +5,12 @@
 # KEYCODE_ prefix (DPAD_UP, MEDIA_PLAY_PAUSE, ...).
 
 # Quick-launch buttons, in order. `launch` is an Android package name or an app link URL.
-apps:
-  - id: plex
-    label: Plex
-    launch: com.plexapp.android
-    color: "#e5a00d"
-  - id: hbo
-    label: HBO Max
-    launch: com.wbd.stream
-    color: "#7b2cf5"
-  - id: youtube
-    label: YouTube
-    launch: com.google.android.youtube.tv
-    color: "#ff0033"
+# Emptied 2026-12-19 (Acacia): launching from the remote didn't work, so the row is gone.
+# The page hides the row while this list is empty; entries here bring it back. The old ones:
+#   - { id: plex, label: Plex, launch: com.plexapp.android, color: "#e5a00d" }
+#   - { id: hbo, label: HBO Max, launch: com.wbd.stream, color: "#7b2cf5" }
+#   - { id: youtube, label: YouTube, launch: com.google.android.youtube.tv, color: "#ff0033" }
+apps: []
 
 # Named actions used by the page's fixed buttons.
 #   key:     key to send

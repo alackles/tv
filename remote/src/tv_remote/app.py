@@ -49,6 +49,16 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=config.WEB_DIR), name="static")
 
 
+@app.middleware("http")
+async def revalidate_static(request, call_next):
+    """Phones must check for a newer page file on every load (a 304 when nothing changed), or a
+    pinned remote keeps running yesterday's CSS and scripts: the whiteboard pad opened offscreen."""
+    response = await call_next(request)
+    if request.url.path.startswith(("/static/", "/board/")):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/")
 def index():
     return FileResponse(config.WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})

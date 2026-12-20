@@ -12,7 +12,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/static/icon-180.png">
   <link rel="icon" href="/static/icon-192.png">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=2">
 </head>
 <body>
   <!-- SVG icons, used with <svg><use href="#i-name"/></svg> -->
@@ -43,15 +43,16 @@
           <div id="status-text" class="status-text">Connecting…</div>
         </div>
       </div>
-      <div class="head-btns">
-        <button class="btn round" id="open-board" aria-label="Whiteboard"><svg><use href="#i-board"/></svg></button>
-        <button class="btn round power" data-action="power" aria-label="Power">
-          <svg><use href="#i-power"/></svg>
-        </button>
-      </div>
+      <button class="btn round power" data-action="power" aria-label="Power">
+        <svg><use href="#i-power"/></svg>
+      </button>
     </header>
 
-    <section id="apps" class="apps"></section>
+    <section class="board-row">
+      <button class="btn" id="open-board"><svg><use href="#i-board"/></svg><span>Whiteboard</span></button>
+    </section>
+
+    <section id="apps" class="apps" hidden></section>
 
     <section class="media">
       <button class="btn" data-action="skip_back" aria-label="Skip back"><svg><use href="#i-skipback"/></svg></button>
@@ -132,7 +133,7 @@
   <!-- iOS haptics: Safari gives a tap when a switch toggles. -->
   <label id="haptic" aria-hidden="true"><input type="checkbox" switch></label>
 
-  <script src="/static/app.js"></script>
-  <script type="module" src="/static/board.js"></script>
+  <script src="/static/app.js?v=2"></script>
+  <script type="module" src="/static/board.js?v=2"></script>
 </body>
 </html>
