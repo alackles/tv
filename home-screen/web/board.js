@@ -1,6 +1,7 @@
 // The whiteboard on the sill (Acacia's idea, 2026-12-19): a small handheld
-// dry-erase board in portrait, leaning against the window just right of the
-// center bar. Either of them draws on it from the phone remote; tv/remote saves
+// dry-erase board in portrait, leaning against the window at the sill's right
+// end, beside the little tree (Katie's layout; it first stood just right of the
+// center bar). Either of them draws on it from the phone remote; tv/remote saves
 // the board and pushes it here as board.json. The design is the mockup at
 // hub/www/mockups/whiteboard/.
 //
@@ -11,7 +12,7 @@
 import { roomColor } from './scene.js';
 import { render, units, loadFont } from './ink.js';
 
-const LEFT = 244;          // the board's left edge: just right of the window's center bar (x 237–242)
+const LEFT = 393;          // the board's left edge: right of the little tree, where the books stood (Katie's layout)
 const FOOT = 200;          // the row its bottom edge stands on, a little forward on the sill
 const [w, h] = [34, 51];   // the writing surface, 2:3
 const INK = 2;             // ink pixels per scene pixel

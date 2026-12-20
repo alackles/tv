@@ -11,7 +11,7 @@ const PANES = [
   { x0: 40, y0: 100, x1: 237, y1: 196 }, { x0: 243, y0: 100, x1: 440, y1: 196 },
 ];
 const LAMP = { x: 300, y: 134 };
-const FLAME = { x: 65, y: 173 };
+const FLAME = { x: 65, y: 159 };
 const HOOKS = [30, 135, 240, 345, 450];
 const BULBS = ['#ff5a5a', '#5ee08a', '#ffd75a', '#6aa8ff', '#ff8ad0'].map(h => hex(h));
 const HOUSES = [
@@ -575,22 +575,21 @@ function curtains(b, C, style) {
 }
 
 function objects(b, C, info, christmas) {
-  // candle in a brass holder
-  const brass = C('#c99d45'), wax = C('#f1e8d2'), waxLo = C('#d2c4a4');
-  b.rect(58, 197, 16, 2, brass); b.hline(59, 72, 196, C('#e2bd64'));
-  b.rect(62, 180, 7, 17, wax); b.rect(67, 180, 2, 17, waxLo);
-  b.set(62, 181, waxLo); b.set(63, 182, wax); b.rect(62, 180, 1, 3, C('#e8dcc0'));
-  b.set(65, 178, C('#2b2020')); b.set(65, 179, C('#2b2020'));
+  // stack of books, with the candle standing on it (Katie's layout, 2026-12-19)
+  for (const [x, y, w, col] of [[56, 191, 28, '#8e3b35'], [58, 187, 25, '#3e5b6e'], [55, 183, 27, '#c9a04a']]) {
+    b.rect(x, y, w, 4, C(col)); b.rect(x + w - 2, y + 1, 2, 2, C('#f2e8d2')); b.hline(x, x + w - 1, y, mix(C(col), [255, 255, 255], 0.2));
+  }
+  // the candle
+  const wax = C('#f1e8d2'), waxLo = C('#d2c4a4');
+  b.rect(62, 166, 7, 17, wax); b.rect(67, 166, 2, 17, waxLo);
+  b.set(62, 167, waxLo); b.set(63, 168, wax); b.rect(62, 166, 1, 3, C('#e8dcc0'));
+  b.set(65, 164, C('#2b2020')); b.set(65, 165, C('#2b2020'));
   // mug of cocoa with a little heart
   const mug = C('#ece2cf'), mugLo = C('#cbbfa8');
   b.rect(88, 186, 13, 12, mug); b.rect(98, 186, 3, 12, mugLo);
   b.hline(88, 100, 186, C('#f8f1e3')); b.hline(89, 99, 187, C('#6b3f2a'));
   for (const [x, y] of [[101, 189], [102, 189], [103, 190], [103, 191], [103, 192], [103, 193], [102, 194], [101, 194]]) b.set(x, y, mugLo);
   for (const [x, y] of [[92, 190], [94, 190], [91, 191], [92, 191], [93, 191], [94, 191], [95, 191], [92, 192], [93, 192], [94, 192], [93, 193]]) b.set(x, y, C('#d0505a'));
-  // stack of books
-  for (const [x, y, w, col] of [[398, 191, 28, '#8e3b35'], [400, 187, 25, '#3e5b6e'], [397, 183, 27, '#c9a04a']]) {
-    b.rect(x, y, w, 4, C(col)); b.rect(x + w - 2, y + 1, 2, 2, C('#f2e8d2')); b.hline(x, x + w - 1, y, mix(C(col), [255, 255, 255], 0.2));
-  }
   // a little pot: Christmas tree in December, a sprout otherwise
   const pot = C('#b5603c');
   b.rect(366, 190, 12, 8, pot); b.rect(365, 189, 14, 2, C('#cf7a52')); b.rect(375, 191, 2, 6, C('#934a2d'));
