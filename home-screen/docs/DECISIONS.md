@@ -149,3 +149,8 @@ Changes Acacia asked for, all built in mockup 2:
 - Max's Android TV app opens any `https://play.max.com/…` or `https://play.hbomax.com/…` link (its only VIEW filter). `https://play.hbomax.com/movie/<id>` opens the film's page with Play (or Resume) focused: one more OK and it plays. Claude left it there rather than hunting for a link that starts playback at once; a page with one button is a gentler landing if the wrong poster was picked.
 - **The English dub** of each, Claude's pick for a kid, not yet confirmed by Acacia: every film also has a separate "(Japanese Audio)" entry with its own ID. IDs found by web search and confirmed from each hbomax.com page's title: Kiki `b7788922-e4c4-42f8-918b-304a7a187f38`, Spirited Away `3deab668-d0a4-4a8d-9bc8-0952a0ad836e`, Howl `7a7a03ca-dd3a-4e62-9e43-e845f338f85e`, Totoro `5e1eb7b5-c256-402d-b63a-4ce7676a3c8e`.
 - Max opens on whichever profile is active; the link can't pick one.
+
+### Daughter's Plex posters stay plain app launchers (2026-12-21)
+
+- **BLUE'S CLUES and ROGERS just open Plex** (Acacia: "Just use the fallback"). Both shows are in Plex's Continue Watching, a press or two from its home. No `uri` in `config.json`.
+- Why: play links didn't open cleanly, catalog links open Plex's own listing, and no link from outside that opens a library's show page was found. Worth another look if Plex updates its app.

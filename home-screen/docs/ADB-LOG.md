@@ -59,3 +59,4 @@ Every command that **changes** the TV, newest last, each with how to undo it. Re
 | 2026-12-20 | `settings put global adb_wifi_enabled 0` (a test) | Check that `AdbKeeper` turns it back on: it did in 2 s, on a new port (34749 → 33461), no prompt on screen | None needed |
 | 2026-12-20 | `am start -a VIEW -d https://play.hbomax.com/movie/<id> -p com.wbd.stream` ×4 (tests; nothing was playing, Acacia watching) | Check the four Ghibli deep links open in Max: each opens the film's page with Play focused | None needed |
 | 2026-12-20 | `deploy.sh --web-only` | Daughter's four Ghibli posters open their film in HBO Max (`uri` in `config.json`); checked through the phone remote: Home, Left, OK, OK opened Kiki | Push the previous `web/` (git) with `deploy.sh --web-only` |
+| 2026-12-21 | `am start -a VIEW` into Plex, twice (tests; Acacia watching) | Looking for a Plex deep link for Daughter's posters. None worked cleanly | None needed |
