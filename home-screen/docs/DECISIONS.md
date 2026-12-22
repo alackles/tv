@@ -154,3 +154,4 @@ Changes Acacia asked for, all built in mockup 2:
 
 - **BLUE'S CLUES and ROGERS just open Plex** (Acacia: "Just use the fallback"). Both shows are in Plex's Continue Watching, a press or two from its home. No `uri` in `config.json`.
 - Why: play links didn't open cleanly, catalog links open Plex's own listing, and no link from outside that opens a library's show page was found. Worth another look if Plex updates its app.
+- **English dub confirmed** (Acacia, 2026-12-21): "the English version was the right call for our [kid]." The Japanese-audio IDs, if ever wanted: Kiki `24568aaa-6cbd-4d57-8980-c1a709eac673`, Spirited Away `00ad6746-f3f0-4f6b-b8ea-0997f5880aa5`, Howl `a95fecb0-ad4f-4849-a5cb-5e192ca92f03` (Totoro's not looked up).
