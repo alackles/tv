@@ -8,6 +8,11 @@ import { createTape } from './tape.js';
 const $ = s => document.querySelector(s);
 const stage = $('#stage');
 const CFG = await (await fetch('config.json', { cache: 'no-store' })).json();
+// This household's real values (name, posters, location), gitignored. Each top-level key replaces config.json's.
+try {
+  const r = await fetch('config.local.json', { cache: 'no-store' });
+  if (r.ok) Object.assign(CFG, await r.json());
+} catch (err) {}
 
 // ---------- state ----------
 const now0 = new Date();
@@ -130,7 +135,8 @@ function tileEl(t) {
   const face = el.querySelector('.face');
   if (t.kind === 'sign') {
     const cv = Object.assign(document.createElement('canvas'), { width: 76, height: 30, className: 'log' }); logSign(cv);
-    face.append(cv); face.insertAdjacentHTML('beforeend', '<span class="signtext">★ DAUGHTER</span>');
+    face.append(cv); face.insertAdjacentHTML('beforeend', '<span class="signtext"></span>');
+    face.querySelector('.signtext').textContent = `★ ${CFG.daughter.name.toUpperCase()}`;
   } else if (t.kind === 'towel') {
     const cv = Object.assign(document.createElement('canvas'), { width: 14, height: 20 });
     cv.style.width = '14px'; cv.style.height = '20px'; towels.push(cv); face.append(cv);
@@ -177,7 +183,8 @@ function drawHangers(L) {
 }
 
 // ---------- Daughter's rotation ----------
-const DAUGHTER = CFG.daughter;
+const DAUGHTER = CFG.daughter.shows;
+$('#hi').textContent = `hi, ${CFG.daughter.name}!`;
 const HOOK = [33, 446];
 const LINE_Y = x => 121 + Math.round(16 * 4 * ((x - HOOK[0]) / (HOOK[1] - HOOK[0])) * (1 - (x - HOOK[0]) / (HOOK[1] - HOOK[0])));
 const pins = [];
@@ -347,10 +354,12 @@ async function loadTape() {
 const CAL_ROWS = 3;
 let calRead = 0, calData = null;
 const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-// Whose it is (Acacia's idea): a sage A, a blush K, and an ochre D for Daughter.
+// Whose it is (Acacia's idea): a sage A, a blush K, and an ochre mark for the kid.
+// config's daughter.cal_id is the name cal knows her by.
 function whoMark(who) {
-  const el = document.createElement('div'); el.className = `cal-who ${who}`;
-  el.textContent = { acacia: 'A', katie: 'K', daughter: 'D' }[who] || ''; return el;
+  const kid = who === CFG.daughter.cal_id;
+  const el = document.createElement('div'); el.className = `cal-who ${kid ? 'daughter' : who}`;
+  el.textContent = kid ? CFG.daughter.mark : { acacia: 'A', katie: 'K' }[who] || ''; return el;
 }
 async function loadCal() {
   if (Date.now() - calRead >= 60e3) {

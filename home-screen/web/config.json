@@ -30,12 +30,15 @@
     { "label": "Peacock",     "package": "com.peacocktv.peacockandroid",         "bg": "#111111", "fg": "#fff",    "word": "P" }
   ],
 
-  "daughter": [
-    { "name": "KIKI",             "title": "Kiki's Delivery Service",     "img": "posters/kiki.jpg",    "package": "com.wbd.stream", "uri": "https://play.hbomax.com/movie/b7788922-e4c4-42f8-918b-304a7a187f38" },
-    { "name": "CHIHIRO",          "title": "Spirited Away",               "img": "posters/chihiro.jpg", "package": "com.wbd.stream", "uri": "https://play.hbomax.com/movie/3deab668-d0a4-4a8d-9bc8-0952a0ad836e" },
-    { "name": "HOWL",             "title": "Howl's Moving Castle",        "img": "posters/howl.jpg",    "package": "com.wbd.stream", "uri": "https://play.hbomax.com/movie/7a7a03ca-dd3a-4e62-9e43-e845f338f85e" },
-    { "name": "TOTORO",           "title": "My Neighbor Totoro",          "img": "posters/totoro.jpg",  "package": "com.wbd.stream", "uri": "https://play.hbomax.com/movie/5e1eb7b5-c256-402d-b63a-4ce7676a3c8e" },
-    { "name": "BLUE'S<br>CLUES",  "title": "Blue's Clues",                "img": "posters/blue.png",    "package": "com.plexapp.android", "card": "#bfe3f5" },
-    { "name": "ROGERS",           "title": "Mister Rogers' Neighborhood", "img": "posters/rogers.png",  "package": "com.plexapp.android", "card": "#f3e3c6" }
-  ]
+  "daughter": {
+    "name": "Daughter", "mark": "D", "cal_id": "daughter",
+    "shows": [
+      { "name": "KIKI",             "title": "Kiki's Delivery Service",     "img": "posters/kiki.jpg",    "package": "com.wbd.stream", "uri": "https://play.hbomax.com/movie/b7788922-e4c4-42f8-918b-304a7a187f38" },
+      { "name": "CHIHIRO",          "title": "Spirited Away",               "img": "posters/chihiro.jpg", "package": "com.wbd.stream", "uri": "https://play.hbomax.com/movie/3deab668-d0a4-4a8d-9bc8-0952a0ad836e" },
+      { "name": "HOWL",             "title": "Howl's Moving Castle",        "img": "posters/howl.jpg",    "package": "com.wbd.stream", "uri": "https://play.hbomax.com/movie/7a7a03ca-dd3a-4e62-9e43-e845f338f85e" },
+      { "name": "TOTORO",           "title": "My Neighbor Totoro",          "img": "posters/totoro.jpg",  "package": "com.wbd.stream", "uri": "https://play.hbomax.com/movie/5e1eb7b5-c256-402d-b63a-4ce7676a3c8e" },
+      { "name": "BLUE'S<br>CLUES",  "title": "Blue's Clues",                "img": "posters/blue.png",    "package": "com.plexapp.android", "card": "#bfe3f5" },
+      { "name": "ROGERS",           "title": "Mister Rogers' Neighborhood", "img": "posters/rogers.png",  "package": "com.plexapp.android", "card": "#f3e3c6" }
+    ]
+  }
 }

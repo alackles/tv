@@ -22,3 +22,7 @@ home-screen/web/cal.json.new
 # Written by tv/remote (src/tv_remote/board.py) whenever someone sends a whiteboard. Household drawings.
 home-screen/web/board.json
 home-screen/web/board.json.new
+
+# This household's real values, laid over config.json: name, location, posters (other people's artwork).
+home-screen/web/config.local.json
+home-screen/web/posters/local/

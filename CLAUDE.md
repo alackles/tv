@@ -1,6 +1,6 @@
 # tv — software for the household's Chromecast
 
-Umbrella repo (`alackles/tv`, private) for projects around the one TV: a **Chromecast with Google TV** (mDNS model "Chromecast HD", name "Upstairs TV", on the home LAN over Wi-Fi; church reaches it over Ethernet, same network). It's the only TV. The TV itself is a "dumb" TV, so volume can't be controlled from software (no HDMI-CEC volume); don't try to add volume buttons.
+Umbrella repo (`alackles/tv`) for projects around the one TV: a **Chromecast with Google TV** (mDNS model "Chromecast HD", name "Upstairs TV", on the home LAN over Wi-Fi; church reaches it over Ethernet, same network). It's the only TV. The TV itself is a "dumb" TV, so volume can't be controlled from software (no HDMI-CEC volume); don't try to add volume buttons.
 
 Each project is a subfolder. Ideas waiting in `~/apps/TODO.md` for this repo: casting a household display (e.g. `cal`'s calendar) to the TV, and cleaning ads/telemetry off the Google TV home screen.
 
@@ -16,6 +16,12 @@ Each project is a subfolder. Ideas waiting in `~/apps/TODO.md` for this repo: ca
 - Acacia and Katie both use it: Acacia on Android, Katie on iPhone. Buttons, not trackpads (their stated preference).
 - Putting things on the TV's screen for a test is fine while nothing is playing (Acacia, 2026-12-20). Check `dumpsys media_session` / the front activity first.
 - Captions are always on in the household, so caption toggling is never needed.
+
+## This repo is meant to be public
+
+- History was rewritten on 2026-12-23 to take out personal details; the original is the private repo `alackles/tv-archive`. Never push from an old clone to this one.
+- In anything tracked (code, docs, commit messages), the kid is "Daughter", never her name; the location is a stand-in (Valentine, Nebraska); no LAN or tailnet addresses, and nothing about where media is hosted. Katie's name is fine (Acacia).
+- Real values live in the gitignored `home-screen/web/config.local.json`, whose top-level keys replace `config.json`'s. Real posters are in `home-screen/web/posters/local/`. `deploy.sh` pushes both. The tracked posters are placeholders.
 
 ## remote/
 
