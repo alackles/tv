@@ -1,7 +1,7 @@
 // The home screen. Drawing and layout are the settled mockup's
 // (www/mockups/tv-home); what's new here is config.json, the live clock and
 // weather, the idle timer, and the Android bridge (window.TV) for opening apps.
-import { createScene, light, roomColor } from './scene.js';
+import { createScene, light, roomColor, HEARTH } from './scene.js';
 import { createFrost } from './frost.js';
 import { createTape } from './tape.js';
 
@@ -34,6 +34,30 @@ function holidayFor(d) {
   return h ? h.name : 'none';
 }
 S.holiday = holidayFor(now0);
+
+// The hearth: a fireplace instead of the window, on the days config's "hearth" names
+// ({ "sheet", "from", "to" }; the sheet comes from tools/hearth.py). ?hearth=1 previews
+// it, ?hearth=0 turns it off. No sheet, or one that won't load: the window stays.
+const hearthDay = d => {
+  const h = CFG.hearth, force = new URLSearchParams(location.search).get('hearth');
+  if (!h) return false;
+  if (force !== null) return force === '1';
+  const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return md >= h.from && md <= h.to;
+};
+let hearthSheet = null;
+async function loadHearth(d) {
+  if (!hearthDay(d)) return null;
+  if (!hearthSheet) try {
+    const im = new Image(); im.src = CFG.hearth.sheet; await im.decode();
+    if (im.width !== HEARTH.w * HEARTH.cols || im.height !== HEARTH.h * HEARTH.frames / HEARTH.cols) throw new Error(`sheet is ${im.width}x${im.height}`);
+    const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+    const c = cv.getContext('2d'); c.drawImage(im, 0, 0);
+    hearthSheet = c.getImageData(0, 0, im.width, im.height);
+  } catch (err) { console.warn('hearth:', err.message); }
+  return hearthSheet;
+}
+S.hearth = await loadHearth(now0);
 
 // ---------- pixel icons ----------
 function drawMap(cv, rows, pal, ox = 0, oy = 0) {
@@ -452,6 +476,10 @@ function tickClock(force) {
   if (!S.live) return;
   const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
   const big = force || Math.abs(h - S.hour) > 0.1; S.hour = h;
+  if (hearthDay(d) !== !!S.hearth && (CFG.hearth && !tickClock.busy)) {   // its day began or ended
+    tickClock.busy = true;
+    loadHearth(d).then(sh => { const changed = sh !== S.hearth; S.hearth = sh; if (changed) apply(); }).finally(() => { tickClock.busy = false; });
+  }
   const hol = holidayFor(d); if (hol !== S.holiday) { S.holiday = hol; S.hour = h; return apply(); }
   if (big) apply(); else updatePanels();
 }

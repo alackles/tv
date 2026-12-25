@@ -470,6 +470,45 @@ function drawGlass(s, L) {
   return b;
 }
 
+// The hearth: on its day (config "hearth"), a brick fireplace stands where the
+// window and curtains were. What burns in it is a sheet of ready-dithered
+// frames (tools/hearth.py), played in the opening; everything else is drawn here.
+export const HEARTH = { x: 96, y: 30, w: 288, h: 166, frames: 24, cols: 4 };
+// Inside the opening? Its top corners are rounded off.
+function inHearth(x, y) {
+  const { x: x0, y: y0, w, h } = HEARTH, R = 44;
+  if (x < x0 || y < y0 || x >= x0 + w || y >= y0 + h) return false;
+  const dx = Math.max(0, x0 + R - x - 0.5, x + 0.5 - (x0 + w - R)), dy = Math.max(0, y0 + R - y - 0.5);
+  return dx * dx + dy * dy <= R * R;
+}
+
+function fireplace(b, C) {
+  const mortar = C('#6b4a40'), bricks = ['#a4553f', '#96493a', '#b0624a', '#8a4436'].map(C);
+  for (let y = 12; y < 196; y++) for (let x = CASE.x0; x < CASE.x1; x++) {
+    const row = Math.floor(y / 7), bx = x + (row % 2) * 8, i = Math.floor(bx / 16);
+    let c = y % 7 === 6 || bx % 16 === 15 ? mortar : bricks[hash(i, row) * 4 | 0];
+    if (c !== mortar && y % 7 === 0) c = mix(c, [255, 255, 255], 0.1);
+    b.set(x, y, c);
+  }
+  b.rect(CASE.x1, 12, 2, 184, [0, 0, 0], 0.25);
+  // a ring of pale stone around the opening, then the opening itself
+  const stone = ['#b9a48c', '#a8937c', '#c6b299'].map(C), joint = C('#7d6a58');
+  const { x: hx, y: hy, w, h } = HEARTH, cx = hx + w / 2, cy = hy + 44;
+  for (let y = hy - 8; y < hy + h; y++) for (let x = hx - 8; x < hx + w + 8; x++) {
+    if (inHearth(x, y)) { b.clear(x, y, 1, 1); continue; }
+    const ix = clamp(x, hx + 44, hx + w - 45), dx = x - ix, dy = Math.min(0, y - cy);
+    const d = y < cy ? Math.hypot(dx, dy) : Math.abs(dx);
+    if (d > 52) continue;
+    const along = y >= cy ? y - cy : ix === x ? x - cx : Math.abs(Math.atan2(dy, Math.abs(dx))) * 48;
+    const k = Math.floor(along / 14), j = along - k * 14 < 1;
+    b.set(x, y, j ? joint : d < 45.2 ? mix(stone[0], [0, 0, 0], 0.45) : stone[hash(k, x < cx ? 5 : 9) * 3 | 0]);
+  }
+  // the mantel
+  b.rect(18, 3, 444, 9, C('#80593a')); b.rect(14, 1, 452, 4, C('#a0714c'));
+  b.hline(14, 465, 1, C('#c08d63')); b.hline(18, 461, 11, C('#5e3f28'));
+  b.rect(CASE.x0, 12, CASE.x1 - CASE.x0, 2, [0, 0, 0], 0.3);
+}
+
 function drawRoom(s, L, info) {
   const b = new Buf(), christmas = s.holiday === 'christmas';
   const tint = mixf(NIGHT_ROOM, [1, 1, 1], L.day);
@@ -480,6 +519,7 @@ function drawRoom(s, L, info) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
     b.set(x, y, y % 10 === 5 && (x + (y % 20 === 5 ? 0 : 5)) % 10 === 0 ? dot : wall);
 
+  if (s.hearth) fireplace(b, C); else {
   // window casing, with the panes cut out
   const wood = C('#a0714c'), woodHi = C('#c08d63'), woodLo = C('#76502f');
   b.rect(CASE.x0, CASE.y0, CASE.x1 - CASE.x0, CASE.y1 - CASE.y0, wood);
@@ -493,6 +533,7 @@ function drawRoom(s, L, info) {
     b.rect(p.x0 - 1, p.y0, 1, p.y1 - p.y0, woodLo);
     b.rect(p.x1, p.y0, 1, p.y1 - p.y0, woodHi);
   }
+  }
 
   // sill
   b.rect(22, 196, 436, 7, C('#c0915f')); b.hline(22, 457, 196, C('#dcae7a'));
@@ -500,7 +541,7 @@ function drawRoom(s, L, info) {
   b.rect(24, 209, 432, 3, mix(wall, [0, 0, 0], 0.3), 0.6);
 
   objects(b, C, info, christmas);
-  curtains(b, C, s.curtain);
+  if (!s.hearth) curtains(b, C, s.curtain);
 
   info.bulbs = [];
   if (christmas) {
@@ -630,7 +671,7 @@ function makeParticles(s) {
 
 export function createScene(canvas) {
   const ctx = canvas.getContext('2d');   // GPU canvas: a software one (willReadFrequently) measured worse on the TV
-  let s, L, info, parts, prev = 0, frame = 0, shipAt = null;
+  let s, L, info, parts, fire = null, prev = 0, frame = 0, shipAt = null;
   const r = rng(99);
 
   // Each frame starts from a still picture (outside, then glass, then room)
@@ -644,6 +685,8 @@ export function createScene(canvas) {
 
   function set(state) {
     s = state; L = light(s); info = {};
+    if (s.hearth) return setHearth();
+    fire = null;
     const out = drawOutside(s, L, info), glass = drawGlass(s, L), room = drawRoom(s, L, info);
     OUT = out.d;
     const ov = new Buf(); ov.d.set(glass.d);
@@ -653,6 +696,38 @@ export function createScene(canvas) {
     overInto(still.d, OV);
     STILL = still.d;
     parts = makeParticles(s);
+  }
+
+  // The hearth's still pictures: the room lit by the fire at three strengths,
+  // and the list of pixels where the fire shows (the sill's things stand in front).
+  function setHearth() {
+    const room = drawRoom(s, L, info), at = [];
+    for (let y = HEARTH.y; y < HEARTH.y + HEARTH.h; y++) for (let x = HEARTH.x; x < HEARTH.x + HEARTH.w; x++)
+      if (!room.d[(y * W + x) * 4 + 3]) at.push(y * W + x);
+    const lit = [0.3, 0.36, 0.42].map(a => {
+      const b = new Buf(); b.d.set(room.d);
+      b.glow(240, 150, 260, hex('#ff9a45'), a * (1 - 0.45 * L.day));
+      return b.d;
+    });
+    const mask = new Uint8Array(W * H); for (const p of at) mask[p] = 1;
+    fire = { at, lit, mask, sheet: s.hearth, embers: fire ? fire.embers : Array.from({ length: 16 }, () => ember(r() * 120)) };
+  }
+  const ember = (up = 0) => ({ x: HEARTH.x + 50 + r() * (HEARTH.w - 100), y: 160 - up, v: 14 + r() * 18, ph: r() * 6.28, top: 36 + r() * 60 });
+  const EMBER = ['#ffe08a', '#ffab3d', '#f0602a'].map(hex);
+  function drawFire(t, dt) {
+    const f = Math.floor(t / 125) % HEARTH.frames, S = fire.sheet;   // 8 of the 12 frames a second: a slower, softer flicker
+    F.set(fire.lit[Math.min(2, hash(Math.floor(t / 250), 3) * 3 | 0)]);
+    const ox = (f % HEARTH.cols) * HEARTH.w - HEARTH.x, oy = Math.floor(f / HEARTH.cols) * HEARTH.h - HEARTH.y;
+    for (const p of fire.at) {
+      const x = p % W, y = (p - x) / W, j = ((y + oy) * S.width + x + ox) * 4, i = p * 4;
+      F[i] = S.data[j]; F[i + 1] = S.data[j + 1]; F[i + 2] = S.data[j + 2]; F[i + 3] = 255;
+    }
+    for (const e of fire.embers) {
+      e.y -= e.v * dt;
+      if (e.y < e.top) Object.assign(e, ember());
+      const x = Math.round(e.x + Math.sin(t * 0.002 + e.ph) * 5), y = Math.round(e.y), k = (e.y - e.top) / (160 - e.top);
+      if (fire.mask[y * W + x] && hash(Math.floor(t / 160), e.ph * 99) > 0.2) px(x, y, EMBER[k > 0.66 ? 0 : k > 0.33 ? 1 : 2]);
+    }
   }
 
   // "over" for whole buffers: src drawn on top of dst (both straight alpha).
@@ -701,6 +776,13 @@ export function createScene(canvas) {
 
   function draw(t, dt) {
     frame++;
+    if (fire) drawFire(t, dt); else drawWindow(t, dt);
+    drawFront(t);
+    ctx.putImageData(img, 0, 0);
+  }
+
+  // The window: everything that moves behind the glass.
+  function drawWindow(t, dt) {
     F.set(STILL);
     for (const st of info.stars) back(st.x, st.y, STAR, st.a * (0.6 + 0.4 * Math.sin(t * 0.002 + st.p)));
     // the lighthouse flashes once every five seconds
@@ -753,7 +835,10 @@ export function createScene(canvas) {
       if (p.x < -4) p.x += W + 8; else if (p.x > W + 4) p.x -= W + 8;
     }
     settle();
+  }
 
+  // In the room: the lights, the candle, the cocoa.
+  function drawFront(t) {
     for (let i = 0; i < info.bulbs.length; i++) {
       const bl = info.bulbs[i], c = BULBS[bl.c];
       const on = Math.sin(t * 0.0019 * (1 + (i % 3) * 0.35) + i * 1.7) > -0.55;
@@ -784,7 +869,6 @@ export function createScene(canvas) {
       const y = 184 - i * 1.4, x = 92 + k * 4 + Math.round(Math.sin(i * 0.5 - t * 0.003 + k * 2) * 1.5);
       px(x, y, STEAM, 0.32 * (1 - i / 14));
     }
-    ctx.putImageData(img, 0, 0);
   }
 
   // A plain 12 fps timer, not requestAnimationFrame: rAF wakes the page at the

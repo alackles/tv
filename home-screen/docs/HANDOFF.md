@@ -1,6 +1,6 @@
 # Handoff — tv/home-screen
 
-*For the next Claude session. Last updated 2026-12-20.*
+*For the next Claude session. Last updated 2026-12-25.*
 
 Start with `DECISIONS.md` (Acacia's choices, the design), then `DEVICE.md` (what's on the TV, how ADB connects), then `ADB-LOG.md` (every change made to the TV, with undo).
 
@@ -54,8 +54,9 @@ Start with `DECISIONS.md` (Acacia's choices, the design), then `DEVICE.md` (what
     - Tested end to end on 2026-12-19 through the real remote and adb while the TV was asleep; the page logic was checked in Chromium. **Not yet seen on the TV itself**: the next time Windowsill comes to the front it reloads (new `STAMP`) and should show a blank board on the sill.
 13. **Wireless debugging keeps itself on: live 2026-12-20.** Android turns it off on any Wi-Fi drop (no reboot needed; it happened at 03:08 that night and nytl's 5 AM push was lost). `AdbKeeper.java`, started from `HomeWatcher`, watches the setting and Wi-Fi and sets `adb_wifi_enabled` back to 1 when Wi-Fi is up (2 s after it goes off, 5 s after Wi-Fi returns; backs off 30 s → 30 min if something keeps turning it off). Needs `WRITE_SECURE_SETTINGS` (granted; revoke = off switch). Tested by switching it off over adb: back in 2 s. **Not yet seen through a real Wi-Fi drop** (the network callback path); check the TV's logcat for `windowsill: Wireless debugging was off` after one. Manual fallback if it fails: Settings → System → Developer options → Wireless debugging, by hand or pressed through with the phone remote while nobody's watching.
 14. **Daughter deep links, HBO half: live 2026-12-20.** The four Ghibli posters carry `"uri": "https://play.hbomax.com/movie/<id>"` in `config.json` (DECISIONS.md, "Daughter's deep links"); each opens its film's page in Max with Play focused. Checked through the phone remote. **Plex: decided 2026-12-21, no deep links**: BLUE'S CLUES and ROGERS stay plain Plex launchers (DECISIONS.md, "Daughter's Plex posters").
-15. **Local config: 2026-12-23**, for making the repo public. `ui.js` lays the gitignored `web/config.local.json` over `config.json` (whole top-level keys). The real name, calendar mark, shows, posters and weather location are there. Not pushed to the TV yet; the next `deploy.sh --web-only` carries it.
-16. Later: more holidays; telemetry.
+15. **Local config: 2026-12-23**, for making the repo public. `ui.js` lays the gitignored `web/config.local.json` over `config.json` (whole top-level keys). The real name, calendar mark, shows, posters and weather location are there. Pushed to the TV 2026-12-25.
+16. **The hearth: pushed 2026-12-25** (DECISIONS.md). On the days in config's `hearth` (`{ "sheet", "from", "to" }`, set only in `config.local.json`) `scene.js` draws a brick fireplace instead of the window and plays a sheet of frames in its opening (`HEARTH`, `fireplace()`, `setHearth()`, `drawFire()`); `loadHearth()` in ui.js loads it, and no sheet means the window stays. Make a sheet from any picture with `uv run tools/hearth.py PICTURE web/posters/local/hearth.png --top ROW`. Preview with `?hearth=1` / `?hearth=0`. Checked in Chromium, including the change back at midnight; **not yet seen on the TV, and its CPU there isn't measured**.
+17. Later: more holidays; telemetry.
 
 ## Lessons from the mockup work
 

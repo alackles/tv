@@ -160,3 +160,9 @@ Changes Acacia asked for, all built in mockup 2:
 
 - Acacia: keep Katie's name; the kid becomes "Daughter"; a random Nebraska town (Claude picked Valentine) stands in for ours; Plex server info and network details come out; placeholder posters. All of it in the history too, in a new repo.
 - Claude: earlier entries here were edited to match, which this log otherwise never does. All six posters are placeholders, not only the Ghibli ones: the show logos are other people's artwork too. Real values moved to a gitignored `web/config.local.json`, so the TV looks the same.
+
+### The hearth, for Christmas Day (2026-12-25)
+
+- Acacia's request: on Christmas Day, a hearth with a flickering fire character instead of the window and curtains, in dithered pixels.
+- **The picture is a still Acacia supplied, processed, not redrawn**: `tools/hearth.py` crops it, shrinks it to the scene's grid, varies the light and dithers it. The picture and the sheet made from it stay out of the repo, like the posters. The fireplace, embers and room light are drawn in `scene.js`.
+- Claude: 24 frames baked ahead of time rather than dithered live, to spare the TV's CPU. December 25 every year; the window returns at midnight. The sill, lights, whiteboard, dock and panels stay as they are.
