@@ -73,21 +73,20 @@ export function banner(b, room, year, hooks) {
 // ---------- champagne, where the cocoa was ----------
 const FLUTES = [{ x: 88, y: 173 }, { x: 98, y: 175 }];   // left edge of the bowl, rim row
 const FLUTE = ['g...g', 'g...g', 'g...g', 'g...g', 'gfffg', 'gLlmg', 'gLlmg', 'gLlmg', 'gLlmg', 'gLlmg', 'gLlmg', 'gLlmg', 'gLlmg', '.gmg.', '.gmg.', '..g..', '..g..', '..g..', '..g..', '..g..', '..g..', '..g..', '..g..', '..g..', '.ggg.', 'ggggg'];
-// The kid's own tiny cup, poured to match: two handles, a lid and a star.
-const CUP = { x: 108, y: 189 };
-const SIPPY = ['....ss...', '..LLLLL..', '.LLLLLLL.', '..ccccc..', 'hhccyccdh', 'h.cyyyd.h', 'hhccycddh', '..ccccd..', '..ccccd..', '...ccd...'];
+// The kid's own: a real glass, just very small, with a little sparkling cider.
+const CUP = { x: 109, y: 192 };
+const TUMBLER = ['g....g', 'g....g', 'gffffg', 'gLllmg', 'gLllmg', 'gLllmg', 'gggggg'];
 export function glasses(b, room, day, shade) {
   const C = bright(room, 0.6);
   for (const [x, y, k] of [[59, 186, 0], [75, 186, 3], [80, 190, 4], [57, 194, 5], [71, 186, 2]]) b.rect(x, y, 2, 1, C(PAPER[k]));   // confetti on the books
   const pal = { g: mix(C('#dfe9ee'), hex('#7f95ab'), day * 0.85),   // pale at night, a darker line against daytime snow
-    f: C('#fff6df'), l: C('#f2c558'), L: C('#fbe19a'), m: C('#d49d38'),
-    c: C('#8ec3cf'), d: C('#6ba3b3'), h: C('#e8918a'), s: C('#f4b0a6'), y: C('#ffe08a') };
+    f: C('#fff6df'), l: C('#f2c558'), L: C('#fbe19a'), m: C('#d49d38') };
   const draw = (rows, { x, y }, colors) => rows.forEach((row, j) => [...row].forEach((ch, i) => {
     if (colors[ch]) b.set(x + i, y + j, colors[ch], ch === 'g' ? 0.85 : 1);
-    else if (rows === FLUTE && j < 4 && i > 0 && i < 4) b.set(x + i, y + j, pal.g, 0.22);   // the empty top of the glass
+    else if (ch === '.' && j < (rows === FLUTE ? 4 : 2) && i > 0 && i < row.length - 1) b.set(x + i, y + j, pal.g, 0.22);   // the empty top of the glass
   }));
   for (const f of FLUTES) { shade(f.x, f.x + 4, f.y + FLUTE.length); draw(FLUTE, f, pal); }
-  shade(CUP.x + 2, CUP.x + 6, CUP.y + SIPPY.length); draw(SIPPY, CUP, { ...pal, L: C('#e8918a') });
+  shade(CUP.x, CUP.x + 5, CUP.y + TUMBLER.length); draw(TUMBLER, CUP, { ...pal, g: mix(pal.g, hex('#6f86a0'), 0.45 * (1 - day)) });   // thicker glass, so it shows against the snow
 }
 export function bubbles(px, t) {
   const c = [255, 250, 225];
@@ -99,6 +98,8 @@ export function bubbles(px, t) {
     const p = (t * 0.003 + n * 4) % 11;   // and one that pops above the foam
     if (p < 3) px(f.x + 1 + n * 2, f.y + 3 - Math.floor(p), c, 0.7 - p * 0.15);
   });
+  const p = (t * 0.003) % 7;   // the little glass fizzes too
+  if (p < 3) px(CUP.x + 2 + (Math.floor(t * 0.003 / 7) % 2), CUP.y + 5 - Math.floor(p), c, 0.8);
 }
 
 // ---------- confetti ----------
@@ -144,7 +145,8 @@ export function quilt(b, C) {
 
 // The cat, 72x44, asleep with its chin on the quilt and one paw over the edge.
 // Fur is laid as short tufts along the coat, in the colors of a photograph.
-// pose: breath (0/1, the back rises a pixel), ear, tail, eyes (each 0/1).
+// pose: breath (0/1, the back rises a pixel), ear, tail, eyes (each 0/1);
+// party: the new year's confetti. It came for the new year and stayed.
 export const CAT = { x: 310, y: 168, w: 76, h: 46 };
 const FUR = { ink: '#1f1917', dark: '#332823', brown: '#54443a', mid: '#705d4e', ginger: '#93603c', tan: '#ab9478', cream: '#d6c4a6', pink: '#c98d84' };
 const inEll = (x, y, cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
@@ -228,7 +230,7 @@ export function cat(b, C, pose = {}) {
     for (let i = 0; i < 4; i++) { put(x + i, 18, 'ink'); put(x + i, 21, 'ink'); for (const y of [19, 20]) b.set(X + x + i, Y + y, i === 1 || i === 2 ? P.ink : C('#d9c257')); }
   } else for (const [x, y] of [[51, 19], [52, 20], [53, 21], [54, 21], [55, 20], [61, 20], [62, 21], [63, 21], [64, 20], [65, 19]]) put(x, y, 'ink');
   // a bit of confetti it hasn't noticed
-  b.rect(X + 25, Y + 3 - lift, 2, 1, C('#f2c14e')); b.set(X + 14, Y + 7 - lift, C('#e48b86')); b.set(X + 60, Y + 11, C('#f2c14e'));
+  if (pose.party) { b.rect(X + 25, Y + 3 - lift, 2, 1, C('#f2c14e')); b.set(X + 14, Y + 7 - lift, C('#e48b86')); b.set(X + 60, Y + 11, C('#f2c14e')); }
 }
 
 // ---------- northern lights ----------

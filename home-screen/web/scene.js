@@ -556,8 +556,6 @@ function drawRoom(s, L, info) {
   b.rect(24, 209, 432, 3, mix(wall, [0, 0, 0], 0.3), 0.6);
 
   objects(b, C, info, christmas, newyear);
-  if (!s.hearth) curtains(b, C, s.curtain);
-
   info.bulbs = [];
   if (christmas || newyear) {
     const wire = C(newyear ? '#6e5a35' : '#1e3a27'), gap = newyear ? 5 : 7;
@@ -572,6 +570,11 @@ function drawRoom(s, L, info) {
       b.rect(xa - 1, 10, 3, 2, C('#3a2a20'));
     }
   }
+  if (!s.hearth) {   // the lights' ends tuck behind the curtains
+    curtains(b, C, s.curtain);
+    info.bulbs = info.bulbs.filter(({ x, y }) => x >= 4 + curtainWidth(y) && x + 1 < W - 4 - curtainWidth(y));
+  }
+
 
   if (newyear && s.banner) banner(b, C, s.banner, HOOKS.slice(1, 4));
 
@@ -579,17 +582,17 @@ function drawRoom(s, L, info) {
   const lamps = (buf, clip) => {
     buf.glow(FLAME.x + 1, FLAME.y + 3, 95, hex('#ffb357'), 0.34 * night, clip);
     buf.glow(470, 250, 230, hex('#ffc070'), 0.2 * night, clip);
-    if (christmas) buf.glow(372, 178, 40, hex('#ffcf80'), 0.18 * night, clip);
-    if (newyear) buf.glow(350, 188, 60, hex('#ffcf80'), 0.22 * night, clip);
+    if (christmas) buf.glow(278, 178, 40, hex('#ffcf80'), 0.18 * night, clip);
+    buf.glow(350, 188, 60, hex('#ffcf80'), 0.22 * night, clip);
   };
-  if (newyear && s.hearth) cat(b, C);
-  else if (newyear) {   // the cat, and what each of its small moves changes
+  if (s.hearth) cat(b, C, { party: newyear });
+  else {   // the cat, and what each of its small moves changes
     const bare = b.d.slice(), clip = [CAT.x, CAT.y, CAT.x + CAT.w, CAT.y + CAT.h];
     info.cat = {};
     for (const move of ['breath', 'ear', 'tail', 'eyes']) {
-      const v = new Buf(); v.d.set(bare); cat(v, C, { [move]: 1 }); lamps(v, clip); info.cat[move] = v.d;
+      const v = new Buf(); v.d.set(bare); cat(v, C, { party: newyear, [move]: 1 }); lamps(v, clip); info.cat[move] = v.d;
     }
-    cat(b, C);
+    cat(b, C, { party: newyear });
   }
   lamps(b);
   return b;
@@ -620,11 +623,12 @@ export const CURTAINS = {
   },
 };
 
+const curtainWidth = y => y <= 128 ? Math.round(52 - (y - 4) * 26 / 124) : Math.round(26 + (y - 128) * 0.24);
 function curtains(b, C, style) {
   const fabric = CURTAINS[style] || CURTAINS.linen;
   const tie = C('#b4976a'), tieLo = C('#8c7149');
   for (let y = 4; y < 206; y++) {
-    const w = y <= 128 ? Math.round(52 - (y - 4) * 26 / 124) : Math.round(26 + (y - 128) * 0.24);
+    const w = curtainWidth(y);
     for (let u = 0; u < w; u++) {
       const uu = Math.floor(u * 52 / w);                // the fabric bunches up at the tieback
       const fold = 0.5 + 0.5 * Math.cos(uu / 8.5 * Math.PI * 2);
@@ -658,7 +662,8 @@ function objects(b, C, info, christmas, newyear) {
   b.rect(62, 170, 7, 17, wax); b.rect(67, 170, 2, 17, waxLo);
   b.set(62, 171, waxLo); b.set(63, 172, wax); b.rect(62, 170, 1, 3, C('#e8dcc0'));
   b.set(65, 168, C('#2b2020')); b.set(65, 169, C('#2b2020'));
-  if (newyear) { glasses(b, C, info.day, shade); quilt(b, C); info.treeLights = []; return; }
+  quilt(b, C);
+  if (newyear) { glasses(b, C, info.day, shade); info.treeLights = []; return; }
   // mug of cocoa with a little heart
   const mug = C('#ece2cf'), mugLo = C('#cbbfa8');
   shade(88, 101, 199);
@@ -666,29 +671,29 @@ function objects(b, C, info, christmas, newyear) {
   b.hline(88, 100, 187, C('#f8f1e3')); b.hline(89, 99, 188, C('#6b3f2a'));
   for (const [x, y] of [[101, 190], [102, 190], [103, 191], [103, 192], [103, 193], [103, 194], [102, 195], [101, 195]]) b.set(x, y, mugLo);
   for (const [x, y] of [[92, 191], [94, 191], [91, 192], [92, 192], [93, 192], [94, 192], [95, 192], [92, 193], [93, 193], [94, 193], [93, 194]]) b.set(x, y, C('#d0505a'));
-  // a little pot: Christmas tree in December, a sprout otherwise
+  // a little pot beside the quilt: Christmas tree in December, a sprout otherwise
   const pot = C('#b5603c');
-  shade(366, 377, 198);
-  b.rect(366, 190, 12, 8, pot); b.rect(365, 189, 14, 2, C('#cf7a52')); b.rect(375, 191, 2, 6, C('#934a2d'));
+  shade(272, 283, 198);
+  b.rect(272, 190, 12, 8, pot); b.rect(271, 189, 14, 2, C('#cf7a52')); b.rect(281, 191, 2, 6, C('#934a2d'));
   info.treeLights = [];
   if (christmas) {
     const g = C('#2f6a45'), gl = C('#4a8a5c');
     for (let i = 0; i < 22; i++) {
       const y = 167 + i, half = Math.min(Math.floor((i % 7) * 0.9 + Math.floor(i / 7) * 1.7), 9);
-      for (let dx = -half; dx <= half; dx++) b.set(371 + dx, y, dx < 0 && i % 7 < 2 ? gl : g);
-      if (i > 3 && i % 3 === 1) info.treeLights.push({ x: 371 + (i % 2 ? -1 : 1) * Math.floor(half * 0.6), y });
+      for (let dx = -half; dx <= half; dx++) b.set(277 + dx, y, dx < 0 && i % 7 < 2 ? gl : g);
+      if (i > 3 && i % 3 === 1) info.treeLights.push({ x: 277 + (i % 2 ? -1 : 1) * Math.floor(half * 0.6), y });
     }
     const star = C('#f5cf4f');
-    for (const [x, y] of [[371, 163], [370, 164], [371, 164], [372, 164], [371, 165], [369, 164], [373, 164]]) b.set(x, y, star);
+    for (const [x, y] of [[277, 163], [276, 164], [277, 164], [278, 164], [277, 165], [275, 164], [279, 164]]) b.set(x, y, star);
     // a gift
     const red = C('#b8333a'), gold = C('#e8c25a');
-    shade(338, 350, 198);
-    b.rect(338, 190, 13, 8, red); b.rect(343, 190, 3, 8, gold); b.hline(338, 350, 193, gold);
-    for (const [x, y] of [[342, 188], [343, 189], [346, 189], [347, 188], [344, 189], [345, 189]]) b.set(x, y, gold);
+    shade(244, 256, 198);
+    b.rect(244, 190, 13, 8, red); b.rect(249, 190, 3, 8, gold); b.hline(244, 256, 193, gold);
+    for (const [x, y] of [[248, 188], [249, 189], [252, 189], [253, 188], [250, 189], [251, 189]]) b.set(x, y, gold);
   } else {
     const leaf = C('#6fae5a');
-    b.rect(371, 180, 1, 9, C('#4f8a40'));
-    disc(b, 367, 180, 3, leaf); disc(b, 375, 178, 3, leaf);
+    b.rect(277, 180, 1, 9, C('#4f8a40'));
+    disc(b, 273, 180, 3, leaf); disc(b, 281, 178, 3, leaf);
   }
 }
 
