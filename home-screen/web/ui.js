@@ -35,6 +35,16 @@ function holidayFor(d) {
 }
 S.holiday = holidayFor(now0);
 
+// The new year banner's year, or null. It comes down before the rest of the decorations:
+// "banner" in the holiday's config is its last day.
+function bannerFor(d) {
+  const md = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const h = (CFG.holidays || []).find(h => h.name === 'newyear');
+  if (!h || !h.banner || !(md >= h.from || md <= h.banner)) return null;
+  return d.getFullYear() + (d.getMonth() > 5 ? 1 : 0);
+}
+S.banner = bannerFor(now0);
+
 // The hearth: a fireplace instead of the window, on the days config's "hearth" names
 // ({ "sheet", "from", "to" }; the sheet comes from tools/hearth.py). ?hearth=1 previews
 // it, ?hearth=0 turns it off. No sheet, or one that won't load: the window stays.
@@ -325,8 +335,14 @@ function updatePanels() {
   $('#date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const xmas = new Date(now.getFullYear(), 11, 25), days = Math.round((xmas - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
   const count = $('#count');
+  if (S.holiday === 'newyear') {
+    const left = 32 - now.getDate(), eve = now.getMonth() === 11, day1 = now.getMonth() === 0 && now.getDate() === 1;
+    count.style.display = eve || day1 ? '' : 'none';
+    count.textContent = day1 ? '✦ Happy New Year! ✦' : `✦ ${left} sleep${left === 1 ? '' : 's'} until ${now.getFullYear() + 1} ✦`;
+  } else {
   count.style.display = S.holiday === 'christmas' && days >= 0 ? '' : 'none';
   count.textContent = days === 0 ? '✦ Merry Christmas! ✦' : `✦ ${days} sleep${days === 1 ? '' : 's'} until Christmas ✦`;
+  }
   $('#temp').textContent = S.desc ? Math.round(S.tempF) + '°' : '–°';
   $('#wxdesc').textContent = S.desc;
   $('#tomorrow').textContent = S.tomorrow;
@@ -480,7 +496,7 @@ function tickClock(force) {
     tickClock.busy = true;
     loadHearth(d).then(sh => { const changed = sh !== S.hearth; S.hearth = sh; if (changed) apply(); }).finally(() => { tickClock.busy = false; });
   }
-  const hol = holidayFor(d); if (hol !== S.holiday) { S.holiday = hol; S.hour = h; return apply(); }
+  const hol = holidayFor(d), ban = bannerFor(d); if (hol !== S.holiday || ban !== S.banner) { S.holiday = hol; S.banner = ban; S.hour = h; return apply(); }
   if (big) apply(); else updatePanels();
 }
 setInterval(tickClock, 15000);
@@ -522,6 +538,7 @@ if (q.has('hour')) { S.hour = +q.get('hour'); S.live = false; }
 if (q.has('weather')) { S.weather = S.desc = q.get('weather'); S.live = false; }
 if (q.has('temp')) { S.tempF = +q.get('temp'); S.live = false; if (!S.desc) S.desc = S.weather; }
 if (q.has('holiday')) S.holiday = q.get('holiday');
+if (q.has('banner')) S.banner = +q.get('banner') || null;   // ?banner=2027, or 0 for none
 if (q.has('shot')) document.body.classList.add('notrans');
 if (q.has('focus')) idx.home = +q.get('focus');
 document.fonts.load('10px Jersey').finally(() => {

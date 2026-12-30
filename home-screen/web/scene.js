@@ -3,6 +3,8 @@
 // when the state changes (outside, glass, room); small moving things
 // (snow, lights, candle, steam) are drawn each frame at 12 fps.
 
+import { GOLDS, banner, glasses, bubbles, confetti, quilt, cat, CAT, createAurora } from './newyear.js';
+
 export const W = 480, H = 270;
 
 const CASE = { x0: 30, y0: 8, x1: 450, y1: 206 };
@@ -11,7 +13,7 @@ const PANES = [
   { x0: 40, y0: 100, x1: 237, y1: 196 }, { x0: 243, y0: 100, x1: 440, y1: 196 },
 ];
 const LAMP = { x: 300, y: 134 };
-const FLAME = { x: 65, y: 159 };
+const FLAME = { x: 65, y: 163 };
 const HOOKS = [30, 135, 240, 345, 450];
 const BULBS = ['#ff5a5a', '#5ee08a', '#ffd75a', '#6aa8ff', '#ff8ad0'].map(h => hex(h));
 const HOUSES = [
@@ -30,16 +32,16 @@ export const WALLS = {
 const NIGHT_ROOM = [0.62, 0.55, 0.56];
 
 const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map(r => r.map(v => (v + 0.5) / 16));
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
-const mix = (a, b, t) => [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t));
-const mixf = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);  // unrounded, for light multipliers
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+export const mix = (a, b, t) => [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t));
+export const mixf = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);  // unrounded, for light multipliers
 const mul = (c, m) => [0, 1, 2].map(i => clamp(Math.round(c[i] * m[i]), 0, 255));
 const rgba = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-const dith = (x, y) => BAYER[y & 3][x & 3];
+export const dith = (x, y) => BAYER[y & 3][x & 3];
 const groundY = x => Math.round(172 + 2 * Math.sin(x * 0.035) + Math.sin(x * 0.11 + 1));
 
-function rng(seed) {
+export function rng(seed) {
   return () => {
     seed = (seed + 0x6D2B79F5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -47,7 +49,7 @@ function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function hash(x, y) {
+export function hash(x, y) {
   let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
@@ -68,10 +70,10 @@ class Buf {
   hline(x0, x1, y, c, a = 1) { for (let x = x0; x <= x1; x++) this.set(x, y, c, a); }
   clear(x, y, w, h) { for (let j = y; j < y + h; j++) this.d.fill(0, (j * W + x) * 4, (j * W + x + w) * 4); }
   // Warm light falling on whatever is already drawn.
-  glow(cx, cy, r, c, a) {
+  glow(cx, cy, r, c, a, [x0, y0, x1, y1] = [0, 0, W, H]) {
     if (a <= 0) return;
-    for (let y = Math.max(0, cy - r); y < Math.min(H, cy + r); y++)
-      for (let x = Math.max(0, cx - r); x < Math.min(W, cx + r); x++) {
+    for (let y = Math.max(y0, cy - r); y < Math.min(y1, cy + r); y++)
+      for (let x = Math.max(x0, cx - r); x < Math.min(x1, cx + r); x++) {
         const i = (y * W + x) * 4; if (!this.d[i + 3]) continue;
         const f = 1 - Math.hypot(x - cx, y - cy) / r; if (f <= 0) continue;
         const t = a * f * f, d = this.d;
@@ -158,7 +160,7 @@ function clouds(b, s, L, top, bot, r) {
   }
 }
 
-function house(b, hs, L, info, snowy, christmas) {
+function house(b, hs, L, info, snowy, lights) {
   const base = 172, { x, w, h } = hs;
   const wall = mul(hex(hs.wall), mixf([0.4, 0.4, 0.55], [1, 1, 1], L.day));
   const roof = snowy ? mix(hex('#8793bb'), hex('#f4f7fb'), L.day) : mix(hex('#2a2020'), hex('#6b3b32'), L.day);
@@ -178,7 +180,7 @@ function house(b, hs, L, info, snowy, christmas) {
     if (lit) b.rect(wx - 1, base - h + 2, 5, 5, hex('#ffd27a'), 0.18);
   }
   b.rect(door, base - 5, 3, 5, mix(wall, [30, 15, 10], 0.55));
-  if (christmas) for (let xx = x - 2, i = 0; xx <= x + w + 1; xx += 2, i++) info.roofLights.push({ x: xx, y: base - h, i });
+  if (lights) for (let xx = x - 2, i = 0; xx <= x + w + 1; xx += 2, i++) info.roofLights.push({ x: xx, y: base - h, i });
 }
 
 // The lake in the distance (a Great Lake, with a flat horizon), and the
@@ -318,7 +320,7 @@ const SHIP = {
 };
 
 function drawOutside(s, L, info) {
-  const b = new Buf(), r = rng(11), snowy = s.ground === 'snow', christmas = s.holiday === 'christmas';
+  const b = new Buf(), r = rng(11), snowy = s.ground === 'snow', newyear = s.holiday === 'newyear';
   const { top, bot } = skyColors(s, L);
   info.sky = bot;
   ditherGradient(b, 0, 0, W, 175, top, bot, 9);
@@ -327,6 +329,7 @@ function drawOutside(s, L, info) {
   info.stars = [];
   if (clearNight > 0.2) for (let i = 0; i < 90; i++)
     info.stars.push({ x: r() * W | 0, y: r() * 120 | 0, p: r() * 6.28, a: (0.4 + 0.6 * r()) * clearNight });
+  const plain = newyear && b.d.slice();
   if (s.cloud < 0.6) {
     if (L.day < 0.4) { disc(b, 392, 40, 6, hex('#f3ecd2'), 1 - s.cloud); b.set(390, 38, hex('#d9cfae')); b.set(394, 42, hex('#d9cfae')); }
     else {
@@ -334,7 +337,9 @@ function drawOutside(s, L, info) {
       disc(b, 60 + f * 360 | 0, 100 - Math.sin(f * Math.PI) * 72 | 0, 7, hex('#fff2c2'), 1 - s.cloud * 0.8);
     }
   }
+  const moonlit = newyear && b.d.slice();
   clouds(b, s, L, top, bot, r);
+  const cloudy = newyear && b.d.slice();
 
   const farBase = snowy ? mix(hex('#3e4a72'), hex('#d5e0ec'), L.day) : mix(hex('#1c2836'), hex('#7da38a'), L.day);
   const far = mix(farBase, bot, 0.45);
@@ -362,7 +367,7 @@ function drawOutside(s, L, info) {
   }
 
   info.roofLights = [];
-  for (const hs of HOUSES) house(b, hs, L, info, snowy, christmas);
+  for (const hs of HOUSES) house(b, hs, L, info, snowy, newyear || s.holiday === 'christmas');
 
   const gTop = snowy ? mix(hex('#8b97c0'), hex('#f6f8fc'), L.day) : mix(hex('#24402d'), hex('#6e9a5a'), L.day);
   const gLo = snowy ? mix(hex('#5a6590'), hex('#d3dbe8'), L.day) : mix(hex('#1a2e22'), hex('#4f7a45'), L.day);
@@ -418,6 +423,15 @@ function drawOutside(s, L, info) {
   for (let y = SHIP.water - SHIP.rows.length - 1; y <= SHIP.water + 1; y++) for (let x = 0; x < W; x++) {
     const i = (y * W + x) * 4;
     info.shipShows[y * W + x] = b.d[i] === behindShip[i] && b.d[i + 1] === behindShip[i + 1] && b.d[i + 2] === behindShip[i + 2] ? 1 : 0;
+  }
+  if (newyear && L.day < 0.5) {   // the northern lights: every night, dimmer under cloud, behind the moon and any clouds
+    const same = (a, z, i) => a[i] === z[i] && a[i + 1] === z[i + 1] && a[i + 2] === z[i + 2];
+    const sky = new Float32Array(W * H), water = new Uint8Array(W * H);
+    for (let p = 0, i = 0; p < W * 140; p++, i += 4) {
+      if (same(b.d, cloudy, i)) sky[p] = !same(plain, moonlit, i) ? 0 : s.cloud > 0.7 || same(moonlit, cloudy, i) ? 1 : 0.35;
+      else if (p >= LAKE.y * W && p % W < LAKE.x1 && same(b.d, behindShip, i)) water[p] = 1;
+    }
+    info.aurora = createAurora(sky, water, LAKE.y, (1 - L.day * 2) * (1 - 0.55 * s.cloud));
   }
   {   // its colors at this light, a little hazy with distance
     const tint = mixf([0.42, 0.42, 0.58], [1, 1, 1], L.day), night = L.day < 0.55;
@@ -510,11 +524,12 @@ function fireplace(b, C) {
 }
 
 function drawRoom(s, L, info) {
-  const b = new Buf(), christmas = s.holiday === 'christmas';
+  const b = new Buf(), christmas = s.holiday === 'christmas', newyear = s.holiday === 'newyear';
   const tint = mixf(NIGHT_ROOM, [1, 1, 1], L.day);
   const C = h => mul(hex(h), tint);
 
   const [wallHex, dotHex] = WALLS[s.wall] || WALLS.sage;
+  info.day = L.day; info.newyear = newyear;
   const wall = C(wallHex), dot = C(dotHex);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
     b.set(x, y, y % 10 === 5 && (x + (y % 20 === 5 ? 0 : 5)) % 10 === 0 ? dot : wall);
@@ -540,28 +555,43 @@ function drawRoom(s, L, info) {
   b.rect(22, 203, 436, 6, C('#80593a')); b.hline(22, 457, 208, C('#5e3f28'));
   b.rect(24, 209, 432, 3, mix(wall, [0, 0, 0], 0.3), 0.6);
 
-  objects(b, C, info, christmas);
+  objects(b, C, info, christmas, newyear);
   if (!s.hearth) curtains(b, C, s.curtain);
 
   info.bulbs = [];
-  if (christmas) {
-    const wire = C('#1e3a27');
+  if (christmas || newyear) {
+    const wire = C(newyear ? '#6e5a35' : '#1e3a27'), gap = newyear ? 5 : 7;
     let n = 0;
     for (let i = 0; i < HOOKS.length - 1; i++) {
-      const xa = HOOKS[i], xb = HOOKS[i + 1];
+      const xa = HOOKS[i], xb = HOOKS[i + 1], sag = newyear && s.banner && (i === 1 || i === 2) ? 8 : 40;   // pulled up out of the banner's way
       for (let x = xa; x <= xb; x++) {
-        const t = (x - xa) / (xb - xa), y = Math.round(11 + 40 * t * (1 - t));
+        const t = (x - xa) / (xb - xa), y = Math.round(11 + sag * t * (1 - t));
         b.set(x, y, wire);
-        if ((x - xa) % 7 === 3) info.bulbs.push({ x, y: y + 1, c: n++ % BULBS.length });
+        if ((x - xa) % gap === gap >> 1) info.bulbs.push({ x, y: y + 1, c: n++ % BULBS.length });
       }
       b.rect(xa - 1, 10, 3, 2, C('#3a2a20'));
     }
   }
 
+  if (newyear && s.banner) banner(b, C, s.banner, HOOKS.slice(1, 4));
+
   const night = 1 - L.day;
-  b.glow(FLAME.x + 1, FLAME.y + 3, 95, hex('#ffb357'), 0.34 * night);
-  b.glow(470, 250, 230, hex('#ffc070'), 0.2 * night);
-  if (christmas) b.glow(372, 178, 40, hex('#ffcf80'), 0.18 * night);
+  const lamps = (buf, clip) => {
+    buf.glow(FLAME.x + 1, FLAME.y + 3, 95, hex('#ffb357'), 0.34 * night, clip);
+    buf.glow(470, 250, 230, hex('#ffc070'), 0.2 * night, clip);
+    if (christmas) buf.glow(372, 178, 40, hex('#ffcf80'), 0.18 * night, clip);
+    if (newyear) buf.glow(350, 188, 60, hex('#ffcf80'), 0.22 * night, clip);
+  };
+  if (newyear && s.hearth) cat(b, C);
+  else if (newyear) {   // the cat, and what each of its small moves changes
+    const bare = b.d.slice(), clip = [CAT.x, CAT.y, CAT.x + CAT.w, CAT.y + CAT.h];
+    info.cat = {};
+    for (const move of ['breath', 'ear', 'tail', 'eyes']) {
+      const v = new Buf(); v.d.set(bare); cat(v, C, { [move]: 1 }); lamps(v, clip); info.cat[move] = v.d;
+    }
+    cat(b, C);
+  }
+  lamps(b);
   return b;
 }
 
@@ -615,24 +645,30 @@ function curtains(b, C, style) {
   for (let x = 6; x < 58; x += 7) { b.rect(x, 3, 2, 3, rod); b.rect(W - 8 - (x - 6), 3, 2, 3, rod); }
 }
 
-function objects(b, C, info, christmas) {
+function objects(b, C, info, christmas, newyear) {
+  if (newyear) confetti(b, C, info);
+  const shade = (x0, x1, y) => { b.hline(x0, x1, y, [30, 14, 8], 0.35); b.hline(x0 + 2, x1 + 2, y + 1, [30, 14, 8], 0.18); };   // where a thing stands on the sill
+  shade(56, 84, 199);
   // stack of books, with the candle standing on it (Katie's layout, 2026-12-19)
-  for (const [x, y, w, col] of [[56, 191, 28, '#8e3b35'], [58, 187, 25, '#3e5b6e'], [55, 183, 27, '#c9a04a']]) {
+  for (const [x, y, w, col] of [[56, 195, 28, '#8e3b35'], [58, 191, 25, '#3e5b6e'], [55, 187, 27, '#c9a04a']]) {
     b.rect(x, y, w, 4, C(col)); b.rect(x + w - 2, y + 1, 2, 2, C('#f2e8d2')); b.hline(x, x + w - 1, y, mix(C(col), [255, 255, 255], 0.2));
   }
   // the candle
   const wax = C('#f1e8d2'), waxLo = C('#d2c4a4');
-  b.rect(62, 166, 7, 17, wax); b.rect(67, 166, 2, 17, waxLo);
-  b.set(62, 167, waxLo); b.set(63, 168, wax); b.rect(62, 166, 1, 3, C('#e8dcc0'));
-  b.set(65, 164, C('#2b2020')); b.set(65, 165, C('#2b2020'));
+  b.rect(62, 170, 7, 17, wax); b.rect(67, 170, 2, 17, waxLo);
+  b.set(62, 171, waxLo); b.set(63, 172, wax); b.rect(62, 170, 1, 3, C('#e8dcc0'));
+  b.set(65, 168, C('#2b2020')); b.set(65, 169, C('#2b2020'));
+  if (newyear) { glasses(b, C, info.day, shade); quilt(b, C); info.treeLights = []; return; }
   // mug of cocoa with a little heart
   const mug = C('#ece2cf'), mugLo = C('#cbbfa8');
-  b.rect(88, 186, 13, 12, mug); b.rect(98, 186, 3, 12, mugLo);
-  b.hline(88, 100, 186, C('#f8f1e3')); b.hline(89, 99, 187, C('#6b3f2a'));
-  for (const [x, y] of [[101, 189], [102, 189], [103, 190], [103, 191], [103, 192], [103, 193], [102, 194], [101, 194]]) b.set(x, y, mugLo);
-  for (const [x, y] of [[92, 190], [94, 190], [91, 191], [92, 191], [93, 191], [94, 191], [95, 191], [92, 192], [93, 192], [94, 192], [93, 193]]) b.set(x, y, C('#d0505a'));
+  shade(88, 101, 199);
+  b.rect(88, 187, 13, 12, mug); b.rect(98, 187, 3, 12, mugLo);
+  b.hline(88, 100, 187, C('#f8f1e3')); b.hline(89, 99, 188, C('#6b3f2a'));
+  for (const [x, y] of [[101, 190], [102, 190], [103, 191], [103, 192], [103, 193], [103, 194], [102, 195], [101, 195]]) b.set(x, y, mugLo);
+  for (const [x, y] of [[92, 191], [94, 191], [91, 192], [92, 192], [93, 192], [94, 192], [95, 192], [92, 193], [93, 193], [94, 193], [93, 194]]) b.set(x, y, C('#d0505a'));
   // a little pot: Christmas tree in December, a sprout otherwise
   const pot = C('#b5603c');
+  shade(366, 377, 198);
   b.rect(366, 190, 12, 8, pot); b.rect(365, 189, 14, 2, C('#cf7a52')); b.rect(375, 191, 2, 6, C('#934a2d'));
   info.treeLights = [];
   if (christmas) {
@@ -646,6 +682,7 @@ function objects(b, C, info, christmas) {
     for (const [x, y] of [[371, 163], [370, 164], [371, 164], [372, 164], [371, 165], [369, 164], [373, 164]]) b.set(x, y, star);
     // a gift
     const red = C('#b8333a'), gold = C('#e8c25a');
+    shade(338, 350, 198);
     b.rect(338, 190, 13, 8, red); b.rect(343, 190, 3, 8, gold); b.hline(338, 350, 193, gold);
     for (const [x, y] of [[342, 188], [343, 189], [346, 189], [347, 188], [344, 189], [345, 189]]) b.set(x, y, gold);
   } else {
@@ -679,7 +716,7 @@ export function createScene(canvas) {
   // the canvas with a single putImageData. (Drawing them one fillRect at a
   // time cost the TV's small ARM cores about a quarter of their time.)
   const img = new ImageData(W, H), F = img.data;   // the frame
-  let OUT, OV, STILL;                                // outside; glass+room overlay; the still frame
+  let OUT, OV, STILL, SKY, lastSky = -1e9;                                // outside; glass+room overlay; the still frame
   const U = new Float32Array(W * H * 4);             // outside + movers, for pixels behind the glass
   const touched = new Uint8Array(W * H), dirty = [];
 
@@ -695,6 +732,15 @@ export function createScene(canvas) {
     const still = new Buf(); still.d.set(OUT);
     overInto(still.d, OV);
     STILL = still.d;
+    if (info.aurora) { SKY = OUT.slice(); lastSky = -1e9; }
+    for (const [move, d] of Object.entries(info.cat || {})) {   // the pixels each of the cat's moves changes
+      const list = info.cat[move] = [], c = [0, 0, 0];
+      for (let y = CAT.y; y < CAT.y + CAT.h; y++) for (let x = CAT.x; x < CAT.x + CAT.w; x++) {
+        const i = (y * W + x) * 4, a = d[i + 3] / 255;
+        for (let k = 0; k < 3; k++) c[k] = Math.round(d[i + k] * a + OUT[i + k] * (1 - a));
+        if (Math.abs(c[0] - STILL[i]) + Math.abs(c[1] - STILL[i + 1]) + Math.abs(c[2] - STILL[i + 2]) > 6) list.push([i, ...c]);
+      }
+    }
     parts = makeParticles(s);
   }
 
@@ -781,8 +827,34 @@ export function createScene(canvas) {
     ctx.putImageData(img, 0, 0);
   }
 
+  // The northern lights go into the still pictures themselves, three times a second.
+  function drawAurora(t) {
+    if (t - lastSky < 330) return;
+    lastSky = t;
+    info.aurora.paint(t, (p, c, a) => {
+      const i = p * 4, o = OV[i + 3] / 255;
+      for (let k = 0; k < 3; k++) {
+        const v = OUT[i + k] = SKY[i + k] + (c[k] - SKY[i + k]) * a;
+        STILL[i + k] = v + (OV[i + k] - v) * o;
+      }
+    });
+  }
+
+  // Asleep: it breathes, and now and then an ear or the tail moves. When the
+  // freighter's out there, it opens its eyes for a few seconds to check on it.
+  function drawCat(t) {
+    const show = list => { for (const [i, r, g, b] of list) { F[i] = r; F[i + 1] = g; F[i + 2] = b; } };
+    const m = info.cat, slot = Math.floor(t / 7000), into = t % 7000;
+    if (t % 3600 > 1900) show(m.breath);
+    const what = hash(slot, 17);
+    if (what < 0.35 && (into < 160 || (into > 330 && into < 500))) show(m.ear);
+    else if (what > 0.7 && into < 1400) show(m.tail);
+    if (shipAt && shipAt() && slot % 4 === 0 && into > 1500 && into < 6000 && !(into > 3600 && into < 3780)) show(m.eyes);
+  }
+
   // The window: everything that moves behind the glass.
   function drawWindow(t, dt) {
+    if (info.aurora) drawAurora(t);
     F.set(STILL);
     for (const st of info.stars) back(st.x, st.y, STAR, st.a * (0.6 + 0.4 * Math.sin(t * 0.002 + st.p)));
     // the lighthouse flashes once every five seconds
@@ -814,7 +886,7 @@ export function createScene(canvas) {
     }
     for (const l of info.roofLights) {
       const on = (Math.floor(t / 700) + l.i) % 3 !== 0;
-      back(l.x, l.y, BULBS[l.i % BULBS.length], on ? 1 : 0.25);
+      back(l.x, l.y, info.newyear ? GOLDS[l.i % GOLDS.length] : BULBS[l.i % BULBS.length], on ? 1 : 0.25);
     }
 
     const flake = mix(info.snow, [255, 255, 255], 0.5), farFlake = mix(info.snow, info.sky, 0.3);
@@ -839,7 +911,13 @@ export function createScene(canvas) {
 
   // In the room: the lights, the candle, the cocoa.
   function drawFront(t) {
-    for (let i = 0; i < info.bulbs.length; i++) {
+    if (info.cat) drawCat(t);
+    if (info.newyear) for (let i = 0; i < info.bulbs.length; i++) {   // new year: small gold fairy lights, each breathing on its own
+      const { x, y } = info.bulbs[i], c = GOLDS[(i * 3 + (i >> 2)) % GOLDS.length], k = 0.62 + 0.38 * Math.sin(t * 0.0016 * (1 + (i % 4) * 0.3) + i * 2.1);
+      px(x, y, c, 0.35 + 0.65 * k); px(x, y + 1, c, 0.45 + 0.55 * k);
+      for (const [dx, dy] of [[-1, 0], [1, 0], [-1, 1], [1, 1], [0, 2], [0, -1]]) px(x + dx, y + dy, c, 0.42 * k);
+      for (const [dx, dy] of [[-2, 0], [2, 0], [-2, 1], [2, 1], [0, 3], [-1, 2], [1, 2]]) px(x + dx, y + dy, c, 0.16 * k);
+    } else for (let i = 0; i < info.bulbs.length; i++) {
       const bl = info.bulbs[i], c = BULBS[bl.c];
       const on = Math.sin(t * 0.0019 * (1 + (i % 3) * 0.35) + i * 1.7) > -0.55;
       px(bl.x, bl.y, WIRE);
@@ -863,10 +941,15 @@ export function createScene(canvas) {
       const d = Math.hypot(dx, dy - 2); if (d > 2.5 && d < 6 && dith(FLAME.x + dx, FLAME.y + dy) < 0.5) px(FLAME.x + dx, FLAME.y + dy, GLOW, fl);
     }
 
+    if (info.newyear) {   // champagne, and the odd glint in the confetti
+      bubbles(px, t);
+      for (const g of info.glints) if (Math.sin(t * 0.0013 + g.p) > 0.93) px(g.x, g.y, [255, 250, 220]);
+      return;
+    }
     // steam from the cocoa
     for (let k = 0; k < 2; k++) for (let i = 0; i < 14; i++) {
       if ((i + (frame >> 1) + k) % 4 === 0) continue;
-      const y = 184 - i * 1.4, x = 92 + k * 4 + Math.round(Math.sin(i * 0.5 - t * 0.003 + k * 2) * 1.5);
+      const y = 185 - i * 1.4, x = 92 + k * 4 + Math.round(Math.sin(i * 0.5 - t * 0.003 + k * 2) * 1.5);
       px(x, y, STEAM, 0.32 * (1 - i / 14));
     }
   }

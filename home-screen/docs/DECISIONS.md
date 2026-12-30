@@ -166,3 +166,11 @@ Changes Acacia asked for, all built in mockup 2:
 - Acacia's request: on Christmas Day, a hearth with a flickering fire character instead of the window and curtains, in dithered pixels.
 - **The picture is a still Acacia supplied, processed, not redrawn**: `tools/hearth.py` crops it, shrinks it to the scene's grid, varies the light and dithers it. The picture and the sheet made from it stay out of the repo, like the posters. The fireplace, embers and room light are drawn in `scene.js`.
 - Claude: 24 frames baked ahead of time rather than dithered live, to spare the TV's CPU. December 25 every year; the window returns at midnight. The sill, lights, whiteboard, dock and panels stay as they are.
+
+### The new year window (2026-12-30)
+
+- **Katie's idea:** gold twinkle lights, a 2027 banner, northern lights at night, champagne glasses instead of the cocoa, confetti on the sill, and a cat on a quilt where the tree was. She sent reference pictures for the banner, the northern lights and the cat's pose; the cat's coloring is from a photo of Acacia's own late cat.
+- **Dates (Acacia):** all of January, "besides the new year banner which comes down on Jan 6". Claude read that as January 5 being the banner's last day, and started the range on December 30, so Christmas now ends on the 29th. The banner's year works itself out, so this comes back every year.
+- Claude, from the references: the banner says HAPPY on one side of the window's bar and the year on the other (her "2027 banner" and the picture's words, in the strip above the panels). The northern lights show **every night, dimmer under cloud**, though the sky otherwise follows the real weather: a cloudy week would have hidden them. The cat breathes, flicks an ear or its tail, and opens its eyes now and then while the freighter crosses. The clock pane counts the sleeps until the new year.
+- **After the first preview (Acacia):** a tiny cup for Daughter beside the flutes; flutes less full, or taller and thinner (Claude did both); and the things at the sill's left end, which "sort of float off the sill", now stand on it, in every season. Claude gave them and the pots a small shadow.
+- Offered, not decided: a few fireworks over the lake just after midnight on New Year's Eve; the cat staying on after January.

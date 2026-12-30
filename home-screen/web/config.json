@@ -7,7 +7,8 @@
   "cal": { "file": "cal.json" },
   "weather": { "lat": 42.8728, "lon": -100.5504, "tz": "America/Chicago" },
   "holidays": [
-    { "name": "christmas", "from": "12-01", "to": "01-06" }
+    { "name": "newyear", "from": "12-30", "to": "01-31", "banner": "01-05" },
+    { "name": "christmas", "from": "12-01", "to": "12-29" }
   ],
 
   "dock": [
